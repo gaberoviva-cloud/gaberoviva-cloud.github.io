@@ -1,8 +1,18 @@
 <!DOCTYPE html>
+<!--
+  Central de Preventivas · melhoria de uso e impressão (visual e funções preservados)
+  - Novo fluxo "Preparar impressão": técnico responsável salvo, nº da OS próprio
+    por equipamento/plano, colagem de várias OS de uma vez e PDF único com
+    índice + todos os planos juntos (um plano por página).
+  - PDF do plano individual e PDF de TPEs selecionadas passam pelo mesmo preparo.
+  - Dados embutidos (planos/equipamentos/preços) e exportar HTML atualizado intactos.
+-->
 <html lang="pt-BR"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Central de Preventivas – Tradimaq</title>
+<link rel="icon" href="https://gaberoviva-cloud.github.io/Data/5202113.png">
+<link rel="apple-touch-icon" href="https://gaberoviva-cloud.github.io/Data/5202113.png">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&amp;family=Barlow:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -261,6 +271,37 @@ tbody tr:hover td{background:rgba(255,255,255,.02)}
 .price-src{font-size:10px;color:var(--txt3);white-space:nowrap}
 .warn-txt{color:var(--r2000);font-weight:700}.ok-txt{color:var(--ok);font-weight:700}
 .var-up{color:#f87171;font-weight:700}.var-down{color:#5ee58a;font-weight:700}
+
+/* ═══ PREPARAR IMPRESSÃO DOS PLANOS ═══ */
+.prev-print-top{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.prev-print-top .group{min-width:0}.prev-print-top input{width:100%;padding:10px 12px;font-size:14px}
+.prev-paste{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
+.prev-paste textarea{flex:1;min-height:44px;resize:vertical;font-family:"JetBrains Mono",monospace;font-size:12px}
+.prev-print-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.prev-print-count{font:800 11px "Barlow Condensed";letter-spacing:.05em;text-transform:uppercase;color:var(--brand)}
+.prev-print-aviso{font-size:12px;color:var(--r2000);margin-left:auto}
+.prev-print-list{border:1px solid var(--bdr);border-radius:9px;max-height:46vh;overflow:auto;background:var(--s1)}
+.prev-print-row{display:grid;grid-template-columns:30px 96px minmax(0,1fr) 150px 104px 180px;gap:10px;align-items:center;padding:9px 12px;border-bottom:1px solid var(--bdr)}
+.prev-print-row:last-child{border-bottom:0}
+.prev-print-row.off{opacity:.45}
+.prev-print-row input[type=checkbox]{width:19px;height:19px;accent-color:var(--brand);cursor:pointer}
+.prev-print-row .tpe{font:600 12px "JetBrains Mono";color:var(--brand);white-space:nowrap}
+.prev-print-row .desc{font-size:12px;min-width:0}
+.prev-print-row .desc .muted{font-size:11px}
+.prev-print-row .fil{font-size:12px;color:var(--txt2)}
+.prev-print-row .rev{white-space:nowrap}
+.prev-print-row .rev .muted{display:block;font-size:11px;margin-top:2px}
+.prev-print-row .os-in{width:100%;padding:9px 10px;font-family:"JetBrains Mono",monospace;font-size:13px}
+.prev-print-row .os-in.dup{border-color:var(--danger);background:rgba(239,68,68,.08)}
+.prev-print-head{display:grid;grid-template-columns:30px 96px minmax(0,1fr) 150px 104px 180px;gap:10px;padding:8px 12px;background:#111;font:800 10px "Barlow Condensed";text-transform:uppercase;letter-spacing:.06em;color:var(--txt3);border:1px solid var(--bdr);border-bottom:0;border-radius:9px 9px 0 0}
+.prev-print-head+.prev-print-list{border-radius:0 0 9px 9px}
+@media(max-width:820px){
+  .prev-print-top{grid-template-columns:1fr}
+  .prev-print-head{display:none}
+  .prev-print-row{grid-template-columns:30px minmax(0,1fr) 160px}
+  .prev-print-row .fil{display:none}
+  .prev-print-aviso{margin-left:0;width:100%}
+}
 </style>
 </head>
 <body>
@@ -288,6 +329,7 @@ tbody tr:hover td{background:rgba(255,255,255,.02)}
   <div class="group"><label>Modelo</label><select id="modF"><option value="">Todos</option><option value="AWP 30S-DC">AWP 30S-DC</option><option value="GS-1930">GS-1930</option><option value="GS-2646">GS-2646</option><option value="GS-3246">GS-3246</option><option value="GS-4046">GS-4046</option><option value="GS-4047">GS-4047</option><option value="S-80J">S-80J</option><option value="Z-34/22 DC">Z-34/22 DC</option><option value="Z-45/25 DC">Z-45/25 DC</option><option value="Z-45/25 IC">Z-45/25 IC</option><option value="Z-45/25J DC">Z-45/25J DC</option><option value="Z-45/25J IC">Z-45/25J IC</option><option value="Z-60/34">Z-60/34</option><option value="Z-62/40">Z-62/40</option><option value="Z-80/60">Z-80/60</option></select></div>
   <div class="group"><label>Revisão</label><select id="tipF"><option value="">Todas</option><option value="250">250h</option><option value="500">500h</option><option value="1000">1000h</option><option value="2000">2000h</option></select></div>
   <button class="btn btn-primary" onclick="gerar()">▶ Gerar</button>
+  <button class="btn btn-soft" onclick="abrirPrepararImpressao()" title="Informar técnico e nº da OS de cada plano e imprimir todos juntos em um PDF só">▣ Imprimir planos</button>
   <button class="btn btn-ghost" onclick="imprimirProgramacao()">▣ PDF programação</button>
   <button class="btn btn-ghost" onclick="exportarExcelCompleto()">▦ Excel</button>
   <button class="btn btn-soft" onclick="abrirEditor()">✎ Cadastro mestre</button>
@@ -530,7 +572,40 @@ tbody tr:hover td{background:rgba(255,255,255,.02)}
     </div>
     <div class="modal-foot">
       <button class="btn btn-ghost" onclick="fecharSelecaoPdfTPE()">Cancelar</button>
-      <button class="btn btn-primary" onclick="gerarPdfTpesSelecionadas()">▣ Gerar PDF das selecionadas</button>
+      <button class="btn btn-ghost" onclick="gerarPdfCronogramaSelecionadas()">▣ PDF cronograma (como antes)</button>
+      <button class="btn btn-primary" onclick="gerarPdfTpesSelecionadas()">▣ Imprimir planos das selecionadas</button>
+    </div>
+  </div>
+</div>
+
+
+<div id="prepararImpressaoOverlay" class="overlay hidden" onclick="if(event.target===this)fecharPrepararImpressao()" onkeydown="prevModalKeydown(event)">
+  <div class="modal" style="width:min(1020px,100%)" role="dialog" aria-modal="true" aria-label="Preparar impressão dos planos">
+    <div class="modal-head"><h2>Preparar impressão dos planos</h2><button class="close" onclick="fecharPrepararImpressao()" aria-label="Fechar">×</button></div>
+    <div class="modal-body">
+      <div class="note" style="margin-bottom:12px">Cada plano tem sua <strong>OS própria no sistema</strong> — informe o número na linha do equipamento. O <strong>técnico responsável</strong> vale para o lote inteiro, fica salvo e já vem preenchido na próxima vez. No PDF, o nº da OS e o técnico saem no cabeçalho de cada plano e o nome vai junto à assinatura.</div>
+      <div class="prev-print-top">
+        <div class="group"><label for="prevTecnico">Técnico responsável (vale para todos)</label><input id="prevTecnico" type="text" autocomplete="name" placeholder="Nome do técnico" oninput="prevSalvarTecnico()"></div>
+        <div class="group"><label for="prevBusca">Buscar na lista</label><input id="prevBusca" type="text" placeholder="TPE, modelo ou filial..." oninput="prevFiltrarLista()"></div>
+      </div>
+      <div class="group" style="margin-bottom:6px"><label for="prevColarOS">Colar várias OS de uma vez (uma por linha, na ordem da lista)</label></div>
+      <div class="prev-paste">
+        <textarea id="prevColarOS" placeholder="Ex.:&#10;123456&#10;123457&#10;123458"></textarea>
+        <button class="btn btn-ghost" onclick="prevAplicarColagem()">Aplicar nas selecionadas</button>
+      </div>
+      <div class="prev-print-tools">
+        <button class="btn btn-ghost" onclick="prevMarcarTodos(true)">✓ Marcar todos</button>
+        <button class="btn btn-ghost" onclick="prevMarcarTodos(false)">× Desmarcar todos</button>
+        <span class="prev-print-count" id="prevCount">0 selecionados</span>
+        <span class="prev-print-aviso" id="prevPrintAviso"></span>
+      </div>
+      <div class="prev-print-head"><span></span><span>Equipamento</span><span>Modelo</span><span>Filial</span><span>Revisão / mês</span><span>Nº da OS no sistema</span></div>
+      <div id="prevLista" class="prev-print-list"></div>
+    </div>
+    <div class="modal-foot" style="flex-wrap:wrap">
+      <button class="btn btn-ghost" onclick="fecharPrepararImpressao()">Cancelar</button>
+      <button class="btn btn-soft" id="prevBtnSel" onclick="confirmarImpressaoPlanos(false)">▣ Imprimir selecionados (0)</button>
+      <button class="btn btn-primary" id="prevBtnTodos" onclick="confirmarImpressaoPlanos(true)">▣ Imprimir todos os planos juntos (0)</button>
     </div>
   </div>
 </div>
@@ -1378,7 +1453,7 @@ function exportarHTMLAtualizado(){
   const clear=id=>{const el=byId(id);if(el)el.innerHTML="";};
 
   // Não serializar resultados calculados/renderizados. O init() recria tudo ao abrir.
-  ["programacao","ganttDetail","matKpis","plSideInfo","plDetalhe","edLista","edPainel","tpeLookupResults","pdfTpeLista","prevKpis","prevAviso","prevTabela","prevTop","prevFilial","precosConteudo"].forEach(clear);
+  ["programacao","ganttDetail","matKpis","plSideInfo","plDetalhe","edLista","edPainel","tpeLookupResults","pdfTpeLista","prevLista","prevKpis","prevAviso","prevTabela","prevTop","prevFilial","precosConteudo"].forEach(clear);
 
   const gt=byId("ganttTable");
   if(gt)gt.innerHTML='<thead><tr><th class="rowname">Frota</th></tr></thead><tbody></tbody>';
@@ -1396,7 +1471,7 @@ function exportarHTMLAtualizado(){
   const ep=byId("editorOverlay");if(ep)ep.classList.add("hidden");const pp=byId("pdfTpeOverlay");if(pp)pp.classList.add("hidden");
 
   // Normalizar filtros e telas para evitar salvar o estado visual da sessão.
-  ["buscaProg","matBusca","plBusca","edBusca","tpeLookup","cronBusca","pdfTpeBusca"].forEach(id=>{const el=byId(id);if(el)el.value="";});
+  ["buscaProg","matBusca","plBusca","edBusca","tpeLookup","cronBusca","pdfTpeBusca","prevBusca","prevColarOS","prevTecnico"].forEach(id=>{const el=byId(id);if(el)el.value="";});
   const dh=byId("data-historico");if(dh)dh.textContent="[]";
   const sm=byId("auditSourceMain");if(sm)sm.textContent="Nenhum CUBO carregado";
   const ss=byId("auditSourceSub");if(ss)ss.textContent="Importe um CUBO para iniciar uma conferência temporária.";
@@ -1513,10 +1588,20 @@ function renderSelecaoPdfTPE(){
 function alternarPdfTPE(frota,checked){checked?PDF_TPE_SELECIONADAS.add(frota):PDF_TPE_SELECIONADAS.delete(frota);renderSelecaoPdfTPE();}
 function selecionarPdfTpeVisiveis(){pdfTpeEquipamentosVisiveis().forEach(e=>PDF_TPE_SELECIONADAS.add(e.frota));renderSelecaoPdfTPE();}
 function limparSelecaoPdfTPE(){PDF_TPE_SELECIONADAS.clear();renderSelecaoPdfTPE();}
-async function gerarPdfTpesSelecionadas(){
+async function gerarPdfCronogramaSelecionadas(){
   if(!PDF_TPE_SELECIONADAS.size){alert("Selecione pelo menos uma TPE para gerar o PDF.");return;}
   const selecionadas=EQUIPAMENTOS.filter(e=>PDF_TPE_SELECIONADAS.has(e.frota)).sort((a,b)=>a.frota.localeCompare(b.frota,"pt-BR",{numeric:true}));
   await imprimirCronogramaEquipamentos(selecionadas);
+}
+async function gerarPdfTpesSelecionadas(){
+  if(!PDF_TPE_SELECIONADAS.size){alert("Selecione pelo menos uma TPE para gerar o PDF.");return;}
+  const selecionadas=EQUIPAMENTOS.filter(e=>PDF_TPE_SELECIONADAS.has(e.frota)).sort((a,b)=>a.frota.localeCompare(b.frota,"pt-BR",{numeric:true}));
+  const months=cronMesesSelecionados(),eventos=[];
+  months.forEach(mm=>selecionadas.forEach(e=>{const tipo=tipoRevisaoNoMes(e,mm.m,mm.a);if(tipo)eventos.push({...e,tipo:String(tipo),m:mm.m,ano:mm.a,mf:MF[mm.m-1],mn:MA[mm.m-1]});}));
+  if(!eventos.length){alert("As TPEs selecionadas não possuem preventivas no período escolhido.");return;}
+  eventos.sort((a,b)=>monthKey(a.m,a.ano).localeCompare(monthKey(b.m,b.ano))||a.filial.localeCompare(b.filial,"pt-BR")||a.frota.localeCompare(b.frota,"pt-BR",{numeric:true}));
+  fecharSelecaoPdfTPE();
+  abrirPrepararImpressao(eventos);
 }
 
 function reviewPdfInfo(tipo){
@@ -1630,21 +1715,194 @@ async function imprimirMateriais(){
   doc.autoTable(pdfTableBase(doc,{startY:y,head:[['Período','Filial','Categoria','Código','Material','Qtd.','Preço','Custo','Equip.']],body,columnStyles:{0:{cellWidth:22},1:{cellWidth:28},2:{cellWidth:23},3:{cellWidth:29,font:'courier',fontSize:6.6},4:{cellWidth:'auto'},5:{cellWidth:13,halign:'right',fontStyle:'bold'},6:{cellWidth:17,halign:'right'},7:{cellWidth:19,halign:'right',fontStyle:'bold'},8:{cellWidth:11,halign:'center'}},didDrawPage:header}));
   rodapePdf(doc);doc.save(`previsao_materiais_${new Date().toISOString().slice(0,10)}.pdf`);toast('PDF de materiais gerado.');
 }
-async function imprimirPlano(){
-  const e=EQUIPAMENTOS.find(x=>x.frota===document.getElementById('plEquip').value),tipo=document.getElementById('plTipo').value;if(!e)return;const items=itensPlano(e,tipo);if(!items.length){alert(`Não há itens cadastrados para ${tipo}h neste plano.`);return;}if(!verificarPdf())return;
-  const mats=items.filter(x=>x.tipo==='material'),acts=items.filter(x=>x.tipo==='atividade'&&!String(x.descricao).toUpperCase().startsWith('REVISÃO')),{jsPDF}=window.jspdf,doc=new jsPDF({unit:'mm',format:'a4'}),logo=await obterLogoBase64();
-  const evt=planoEvento&&planoEvento.frota===e.frota&&planoEvento.tipo===tipo?`${MF[planoEvento.m-1]} ${planoEvento.a}`:'Consulta manual';
-  const title=`PLANO DE MANUTENÇÃO PREVENTIVA — ${tipo}H`,sub=`${e.frota} · ${e.modelo} · ${e.submodelo}`,header=()=>desenharCabecalhoPDF(doc,logo,title,sub);header();
-  let y=pdfMeta(doc,39,[['Frota',e.frota],['Série',e.serie||'—'],['Filial',e.filial||'—'],['Ano equipamento',String(e.anoAquisicao||'—')],['Plano vinculado',e.plano||'—'],['Base mestre',baseTexto(e)],['Referência',evt],['Regra',isAWP(e)?'250 / 250 / 250 / 1000':'250 / 500 / 250 / 1000-2000']]);
-  y=pdfCards(doc,y+6,[['Revisão',tipo+'h'],['Materiais',mats.length],['Atividades',acts.length],['Linhas plano',items.length]]);
-  y=pdfSection(doc,y,'Materiais previstos');
-  doc.autoTable(pdfTableBase(doc,{startY:y,head:[['Qtd.','Código','Descrição do material','Categoria']],body:mats.length?mats.map(x=>[fmtQtd(x.qtd),x.codigo,x.descricao,materialCategoria(x.descricao)]):[['—','—','Sem materiais cadastrados','—']],columnStyles:{0:{cellWidth:16,halign:'right',fontStyle:'bold'},1:{cellWidth:38,font:'courier',fontSize:6.8},2:{cellWidth:'auto'},3:{cellWidth:31}},didDrawPage:header}));
-  y=doc.lastAutoTable.finalY+8;y=pdfSection(doc,y,'Escopo da manutenção');
-  doc.autoTable(pdfTableBase(doc,{startY:y,head:[['#','Código','Atividade / verificação']],body:acts.length?acts.map((x,i)=>[String(i+1),x.codigo,x.descricao]):[['—','—','Sem atividades cadastradas']],columnStyles:{0:{cellWidth:11,halign:'center',fontStyle:'bold'},1:{cellWidth:38,font:'courier',fontSize:6.8},2:{cellWidth:'auto'}},didDrawPage:header}));
-  y=doc.lastAutoTable.finalY+8;if(y>239){doc.addPage();header();y=42;}y=pdfSection(doc,y,'Registro e validação');
-  doc.setFont('helvetica','normal');doc.setFontSize(7.8);doc.setTextColor(95,105,115);const note='Plano emitido a partir da base-mestre 1000/2000 da frota e do plano de manutenção vinculado ao modelo/configuração. As datas futuras são projeções trimestrais automáticas e a execução deve considerar a condição real do equipamento e o apontamento técnico.';doc.text(doc.splitTextToSize(note,182),14,y+2);
-  const sy=y+24;doc.setDrawColor(125);doc.line(14,sy,88,sy);doc.line(108,sy,196,sy);doc.setFontSize(7.3);doc.text('Técnico responsável',51,sy+5,{align:'center'});doc.text('Validação / aprovação',152,sy+5,{align:'center'});
-  rodapePdf(doc);doc.save(`plano_preventiva_${e.frota}_${tipo}h.pdf`);toast('PDF profissional do plano gerado.');
+function imprimirPlano(){
+  const e=EQUIPAMENTOS.find(x=>x.frota===document.getElementById('plEquip').value),tipo=document.getElementById('plTipo').value;if(!e)return;
+  const items=itensPlano(e,tipo);if(!items.length){alert(`Não há itens cadastrados para ${tipo}h neste plano.`);return;}
+  const f=filtrosBase(),evt=planoEvento&&planoEvento.frota===e.frota&&planoEvento.tipo===tipo?planoEvento:{m:f.mr,a:f.ar};
+  abrirPrepararImpressao([{...e,tipo:String(tipo),m:evt.m,ano:evt.a,mf:MF[evt.m-1],mn:MA[evt.m-1]}]);
+}
+
+
+/* ═══ PREPARAR IMPRESSÃO: técnico salvo + OS única por plano + PDF em lote ═══ */
+const PREV_TECNICO_KEY="prev_tecnico_responsavel";
+let PREV_LINHAS=[];
+const PREV_OS_MEMORIA={};
+function prevChaveLinha(l){return `${l.frota}|${l.tipo}|${l.ano}|${l.m}`;}
+function prevParseListaOS(texto){
+  return String(texto||"").split(/[\s;]+/).map(x=>x.trim()).filter(Boolean);
+}
+function prevAplicarListaOS(linhas,texto){
+  const os=prevParseListaOS(texto);let i=0;
+  linhas.forEach(l=>{if(l.sel&&i<os.length){l.os=os[i++];}});
+  return i;
+}
+function prevValidarLinhas(linhas){
+  const sel=linhas.filter(l=>l.sel),vistos={},duplicadas=[];
+  let brancas=0;
+  sel.forEach(l=>{
+    const os=String(l.os||"").trim();
+    if(!os){brancas++;return;}
+    const k=os.toUpperCase();
+    if(vistos[k]&&!duplicadas.includes(os))duplicadas.push(os);
+    vistos[k]=true;
+  });
+  return{selecionadas:sel.length,brancas,duplicadas};
+}
+function prevSalvarTecnico(){
+  const el=document.getElementById("prevTecnico");
+  try{localStorage.setItem(PREV_TECNICO_KEY,el?el.value.trim():"");}catch(e){}
+}
+function prevTecnicoSalvo(){
+  try{return localStorage.getItem(PREV_TECNICO_KEY)||"";}catch(e){return "";}
+}
+function abrirPrepararImpressao(origem){
+  let eventos=Array.isArray(origem)&&origem.length?origem:null;
+  if(!eventos){
+    if(!exp.length)gerar();
+    eventos=exp;
+  }
+  if(!eventos.length){alert("Não há preventivas no período/filtros selecionados. Ajuste mês, ano, horizonte ou filtros e tente de novo.");return;}
+  PREV_LINHAS=eventos.map(e=>{
+    const l={frota:e.frota,serie:e.serie,modelo:e.modelo,submodelo:e.submodelo,filial:e.filial,tipo:String(e.tipo),m:e.m,ano:e.ano,sel:true,os:""};
+    l.os=PREV_OS_MEMORIA[prevChaveLinha(l)]||"";
+    return l;
+  });
+  const tec=document.getElementById("prevTecnico");
+  if(tec&&!tec.value)tec.value=prevTecnicoSalvo();
+  const busca=document.getElementById("prevBusca");if(busca)busca.value="";
+  prevRenderLista();
+  document.getElementById("prepararImpressaoOverlay").classList.remove("hidden");
+  setTimeout(()=>{
+    const alvo=tec&&!tec.value?tec:document.querySelector("#prevLista .os-in");
+    if(alvo)alvo.focus();
+  },60);
+}
+function fecharPrepararImpressao(){
+  document.getElementById("prepararImpressaoOverlay").classList.add("hidden");
+}
+function prevModalKeydown(ev){
+  if(ev.key==="Enter"&&ev.target.tagName!=="TEXTAREA")ev.preventDefault();
+}
+document.addEventListener("keydown",ev=>{
+  if(ev.key!=="Escape")return;
+  const ov=document.getElementById("prepararImpressaoOverlay");
+  if(ov&&!ov.classList.contains("hidden"))fecharPrepararImpressao();
+  else fecharSelecaoPdfTPE();
+});
+function prevRenderLista(){
+  const box=document.getElementById("prevLista");if(!box)return;
+  const dup=new Set(prevValidarLinhas(PREV_LINHAS).duplicadas.map(x=>x.toUpperCase()));
+  box.innerHTML=PREV_LINHAS.length?PREV_LINHAS.map((l,i)=>{
+    const busca=[l.frota,l.serie,l.modelo,l.submodelo,l.filial].join(" ").toLowerCase();
+    const isDup=l.os&&dup.has(String(l.os).trim().toUpperCase());
+    return `<div class="prev-print-row ${l.sel?"":"off"}" data-busca="${esc(busca)}">
+      <input type="checkbox" ${l.sel?"checked":""} onchange="prevToggle(${i},this.checked)" aria-label="Selecionar ${esc(l.frota)}">
+      <span class="tpe">${esc(l.frota)}</span>
+      <span class="desc"><strong>${esc(l.modelo)}</strong> · ${esc(l.submodelo||"")}<br><span class="muted">Série: ${esc(l.serie||"—")}</span></span>
+      <span class="fil">${esc(l.filial||"—")}</span>
+      <span class="rev">${tag(l.tipo)}<span class="muted">${esc(MF[l.m-1])} ${l.ano}</span></span>
+      <input class="os-in ${isDup?"dup":""}" type="text" inputmode="numeric" autocomplete="off" placeholder="Nº da OS" value="${esc(l.os)}" oninput="prevSetOS(${i},this.value)" aria-label="Nº da OS no sistema para ${esc(l.frota)}">
+    </div>`;
+  }).join(""):'<div class="empty" style="padding:30px">Nenhum plano na lista.</div>';
+  prevFiltrarLista();
+  prevAtualizarResumo();
+}
+function prevFiltrarLista(){
+  const q=(document.getElementById("prevBusca")?.value||"").trim().toLowerCase();
+  document.querySelectorAll("#prevLista .prev-print-row").forEach(r=>{
+    r.style.display=!q||r.dataset.busca.includes(q)?"":"none";
+  });
+}
+function prevAtualizarResumo(){
+  const v=prevValidarLinhas(PREV_LINHAS),total=PREV_LINHAS.length;
+  const count=document.getElementById("prevCount");
+  if(count)count.textContent=`${v.selecionadas} de ${total} selecionado${total===1?"":"s"}`;
+  const aviso=document.getElementById("prevPrintAviso"),partes=[];
+  if(v.brancas)partes.push(`${v.brancas} sem nº de OS`);
+  if(v.duplicadas.length)partes.push(`OS duplicada: ${v.duplicadas.join(", ")}`);
+  if(aviso)aviso.textContent=partes.length?"⚠ "+partes.join(" · "):"";
+  const bs=document.getElementById("prevBtnSel"),bt=document.getElementById("prevBtnTodos");
+  if(bs){bs.textContent=`▣ Imprimir selecionados (${v.selecionadas})`;bs.disabled=!v.selecionadas;bs.style.opacity=v.selecionadas?"":"0.45";}
+  if(bt){bt.textContent=`▣ Imprimir todos os planos juntos (${total})`;bt.disabled=!total;bt.style.opacity=total?"":"0.45";}
+}
+function prevToggle(i,checked){if(PREV_LINHAS[i])PREV_LINHAS[i].sel=!!checked;prevRenderLista();}
+function prevSetOS(i,valor){
+  const l=PREV_LINHAS[i];if(!l)return;
+  l.os=String(valor||"").trim();
+  PREV_OS_MEMORIA[prevChaveLinha(l)]=l.os;
+  prevAtualizarResumo();
+}
+function prevMarcarTodos(v){PREV_LINHAS.forEach(l=>l.sel=!!v);prevRenderLista();}
+function prevAplicarColagem(){
+  const ta=document.getElementById("prevColarOS"),texto=ta?ta.value:"";
+  if(!prevParseListaOS(texto).length){alert("Cole os números das OS, um por linha, e clique em aplicar.");return;}
+  const n=prevAplicarListaOS(PREV_LINHAS,texto);
+  PREV_LINHAS.forEach(l=>{if(l.os)PREV_OS_MEMORIA[prevChaveLinha(l)]=l.os;});
+  prevRenderLista();
+  toast(`${n} nº de OS aplicado${n===1?"":"s"} nas linhas selecionadas, na ordem da lista.`);
+}
+async function confirmarImpressaoPlanos(todos){
+  const linhas=todos?PREV_LINHAS.slice():PREV_LINHAS.filter(l=>l.sel);
+  if(!linhas.length){alert("Selecione pelo menos um plano para imprimir.");return;}
+  const tecnico=(document.getElementById("prevTecnico")?.value||"").trim();
+  prevSalvarTecnico();
+  const v=prevValidarLinhas(linhas.map(l=>({...l,sel:true}))),avisos=[];
+  if(!tecnico)avisos.push("o técnico responsável está em branco");
+  if(v.brancas)avisos.push(`${v.brancas} plano(s) sem nº de OS`);
+  if(v.duplicadas.length)avisos.push(`OS duplicada (${v.duplicadas.join(", ")}) — cada OS deve ser única por plano`);
+  if(avisos.length&&!confirm(`Atenção: ${avisos.join("; ")}.\n\nGerar o PDF mesmo assim?`))return;
+  const ok=await gerarPdfPlanos(linhas,tecnico);
+  if(ok)fecharPrepararImpressao();
+}
+function prevPdfSection(doc,y,titulo,header){
+  if(y>262){doc.addPage();header();y=42;}
+  return pdfSection(doc,y,titulo);
+}
+function prevDesenharPlano(doc,logo,l,tecnico,primeiraPagina){
+  const e=EQUIPAMENTOS.find(x=>x.frota===l.frota)||l,tipo=String(l.tipo);
+  const items=itensPlano(e,tipo),mats=items.filter(x=>x.tipo==="material"),acts=items.filter(x=>x.tipo==="atividade"&&!String(x.descricao).toUpperCase().startsWith("REVISÃO"));
+  if(!primeiraPagina)doc.addPage();
+  const title=`PLANO DE MANUTENÇÃO PREVENTIVA — ${tipo}H`,sub=`${l.frota} · ${l.modelo} · ${l.submodelo||""}`,header=()=>desenharCabecalhoPDF(doc,logo,title,sub);header();
+  let y=pdfMeta(doc,39,[
+    ["Nº OS no sistema",l.os||"—"],["Técnico responsável",tecnico||"—"],
+    ["Frota",l.frota],["Série",e.serie||l.serie||"—"],
+    ["Filial",l.filial||"—"],["Ano equipamento",String(e.anoAquisicao||"—")],
+    ["Plano vinculado",e.plano||"—"],["Base mestre",e.baseAno?baseTexto(e):"—"],
+    ["Referência",`${MF[l.m-1]} ${l.ano}`],["Regra",isAWP(e)?"250 / 250 / 250 / 1000":"250 / 500 / 250 / 1000-2000"]
+  ]);
+  y=pdfCards(doc,y+6,[["Revisão",tipo+"h"],["Materiais",mats.length],["Atividades",acts.length],["Nº OS",l.os||"—"]]);
+  y=prevPdfSection(doc,y,"Materiais previstos",header);
+  doc.autoTable(pdfTableBase(doc,{startY:y,head:[["Qtd.","Código","Descrição do material","Categoria"]],body:mats.length?mats.map(x=>[fmtQtd(x.qtd),x.codigo,x.descricao,materialCategoria(x.descricao)]):[["—","—","Sem materiais cadastrados","—"]],columnStyles:{0:{cellWidth:16,halign:"right",fontStyle:"bold"},1:{cellWidth:38,font:"courier",fontSize:6.8},2:{cellWidth:"auto"},3:{cellWidth:31}},didDrawPage:header}));
+  y=doc.lastAutoTable.finalY+8;y=prevPdfSection(doc,y,"Escopo da manutenção",header);
+  doc.autoTable(pdfTableBase(doc,{startY:y,head:[["#","Código","Atividade / verificação"]],body:acts.length?acts.map((x,i)=>[String(i+1),x.codigo,x.descricao]):[["—","—","Sem atividades cadastradas"]],columnStyles:{0:{cellWidth:11,halign:"center",fontStyle:"bold"},1:{cellWidth:38,font:"courier",fontSize:6.8},2:{cellWidth:"auto"}},didDrawPage:header}));
+  y=doc.lastAutoTable.finalY+8;if(y>232){doc.addPage();header();y=42;}y=pdfSection(doc,y,"Registro e validação");
+  doc.setFont("helvetica","normal");doc.setFontSize(7.8);doc.setTextColor(95,105,115);
+  const note="Plano emitido a partir da base-mestre 1000/2000 da frota e do plano de manutenção vinculado ao modelo/configuração. As datas futuras são projeções trimestrais automáticas e a execução deve considerar a condição real do equipamento e o apontamento técnico.";
+  doc.text(doc.splitTextToSize(note,182),14,y+2);
+  const sy=y+26;doc.setDrawColor(125);
+  if(tecnico){doc.setFont("helvetica","bold");doc.setFontSize(8.5);doc.setTextColor(35,39,43);doc.text(tecnico.toUpperCase(),51,sy-2,{align:"center"});}
+  doc.line(14,sy,88,sy);doc.line(108,sy,196,sy);
+  doc.setFont("helvetica","normal");doc.setFontSize(7.3);doc.setTextColor(95,105,115);
+  doc.text("Técnico responsável",51,sy+5,{align:"center"});doc.text("Validação / aprovação",152,sy+5,{align:"center"});
+}
+async function gerarPdfPlanos(linhas,tecnico){
+  if(!linhas.length)return false;
+  if(!verificarPdf())return false;
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),logo=await obterLogoBase64();
+  const hoje=new Date().toISOString().slice(0,10);
+  if(linhas.length>1){
+    const title="PLANOS DE MANUTENÇÃO PREVENTIVA",sub=`${linhas.length} planos · técnico: ${tecnico||"—"}`,header=()=>desenharCabecalhoPDF(doc,logo,title,sub);header();
+    let y=pdfMeta(doc,39,[["Data de emissão",new Date().toLocaleDateString("pt-BR")],["Técnico responsável",tecnico||"—"],["Total de planos",String(linhas.length)],["Período",periodoTexto()]]);
+    y=pdfSection(doc,y+6,"Índice do lote — uma OS por plano");
+    const body=linhas.map((l,i)=>[String(i+1),l.frota,`${l.modelo}${l.submodelo?" · "+l.submodelo:""}`,l.filial||"—",l.tipo+"h",`${MA[l.m-1]}/${String(l.ano).slice(-2)}`,l.os||"—"]);
+    doc.autoTable(pdfTableBase(doc,{startY:y,head:[["#","Equipamento","Modelo","Filial","Revisão","Mês previsto","Nº OS no sistema"]],body,columnStyles:{0:{cellWidth:10,halign:"center"},1:{cellWidth:22,font:"courier",fontSize:7},2:{cellWidth:"auto"},3:{cellWidth:34},4:{cellWidth:18,halign:"center",fontStyle:"bold"},5:{cellWidth:22,halign:"center"},6:{cellWidth:32,font:"courier",fontStyle:"bold"}},didDrawPage:header}));
+  }
+  linhas.forEach((l,i)=>prevDesenharPlano(doc,logo,l,tecnico,linhas.length===1&&i===0));
+  rodapePdf(doc);
+  const nome=linhas.length===1?`plano_preventiva_${linhas[0].frota}_${linhas[0].tipo}h.pdf`:`planos_preventivas_${hoje}.pdf`;
+  doc.save(nome);
+  toast(linhas.length===1?"PDF do plano gerado com OS e técnico.":`PDF gerado com ${linhas.length} planos juntos, um por página.`);
+  return true;
 }
 
 function rowsProgramacaoExcel(){return exp.map(e=>({'Período':`${String(e.m).padStart(2,'0')}/${e.ano}`,'Mês':e.mf,'Ano':e.ano,'Filial':e.filial,'Frota':e.frota,'Série':e.serie,'Ano equipamento':e.anoAquisicao,'Modelo':e.modelo,'Submodelo':e.submodelo,'Revisão':e.tipo+'h','Plano':e.plano,'Base mestre':baseTexto(e)}));}
