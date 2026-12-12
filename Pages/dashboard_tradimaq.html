@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  TRADIMAQ · DASHBOARD GERAL V4.6.3 GESTÃO (Corretivas + Agenda + Treinamentos + Reformas) · base V3.1 Executivo AMOLED
+  TRADIMAQ · DASHBOARD GERAL V4.6.4 GESTÃO (Corretivas + Agenda + Treinamentos + Reformas) · base V3.1 Executivo AMOLED
   Revisão visual e de apresentação (todas as funções da V2 preservadas):
   - Design system executivo: IBM Plex Sans/Mono, grafite/marinho + laranja Tradimaq #f47720,
     cores semânticas só para status, hierarquia e tamanhos mínimos legíveis.
@@ -11,6 +11,10 @@
   - Impressão/PDF executivo (Ctrl+P), acessibilidade (foco, aria, reduced-motion)
     e responsivo para notebook e celular.
   - IDs, handlers, parsing, chaves localStorage, histórico JSON e exportações intactos.
+  V4.6.4: Agenda com texto centralizado na célula (tela e planilha)
+  e alça de preenchimento estilo Excel — arrastar o quadradinho do
+  canto copia para o intervalo (prévia ao arrastar, Esc cancela,
+  Ctrl+Z desfaz a última cópia).
   V4.6.3: Agenda com coluna do dia dobrada (118→236px) e altura
   padrão de 3 linhas por célula (sem barra interna; cresce só na
   edição); planilha da agenda acompanha (dia 19→38, linha p/ 3 linhas).
@@ -64,7 +68,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard Geral V4.6.3 Gestão — Tradimaq</title>
+<title>Dashboard Geral V4.6.4 Gestão — Tradimaq</title>
 <link rel="icon" href="https://gaberoviva-cloud.github.io/Data/5202113.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1845,7 +1849,7 @@ select.g-cell{background:var(--surface2);border-color:var(--border);cursor:point
 .g-agenda th{cursor:default;text-align:center;padding:6px 2px;width:236px;min-width:236px;max-width:236px}
 .g-agenda th.g-th-tech{left:0;z-index:6;background:var(--surface2);width:168px;min-width:168px;max-width:168px;text-align:left;padding-left:10px}
 .g-agenda td.g-tech{position:sticky;left:0;z-index:2;background:var(--surface2);width:168px;min-width:168px;max-width:168px;vertical-align:middle;padding:8px}
-.g-agenda td:not(.g-tech){width:236px;min-width:236px;max-width:236px;height:67px;padding:4px 5px}
+.g-agenda td:not(.g-tech){position:relative;vertical-align:middle;width:236px;min-width:236px;max-width:236px;height:67px;padding:4px 5px}
 .g-agenda th.g-fds{background:#2a1c10}
 .g-agenda td.g-fds{background:rgba(244,119,32,.035)}
 .g-agenda th.g-hoje{background:#5a3418;color:#fff}
@@ -1855,7 +1859,15 @@ select.g-cell{background:var(--surface2);border-color:var(--border);cursor:point
 /* 3 linhas de 11px/1.35 = 44,55px + padding vertical 10px + borda 2px ≈ 57px.
    Sem resize nem barra interna: texto maior que 3 linhas cresce só
    durante a edição (foco) e volta ao padrão ao sair — grade alinhada. */
-.g-ag-cell{display:block;width:100%;height:57px;min-height:57px;background:transparent;border:1px solid transparent;border-radius:6px;color:var(--text);font:500 11px/1.35 'IBM Plex Sans',sans-serif;padding:5px 6px;outline:none;resize:none;overflow:hidden;overflow-wrap:break-word;word-break:normal;scrollbar-width:none}
+.g-ag-cell{display:block;width:100%;height:57px;min-height:57px;background:transparent;border:1px solid transparent;border-radius:6px;color:var(--text);font:500 11px/1.35 'IBM Plex Sans',sans-serif;padding:5px 6px;outline:none;resize:none;overflow:hidden;overflow-wrap:break-word;word-break:normal;scrollbar-width:none;text-align:center}
+/* V4.6.4 · alça de preenchimento estilo Excel: quadradinho no canto
+   inferior direito da célula selecionada; arrastar copia p/ o intervalo */
+.g-agenda td.g-ag-selected{box-shadow:inset 0 0 0 2px var(--brand)}
+.g-fill-handle{position:absolute;right:0;bottom:0;width:11px;height:11px;background:var(--brand);border:1.5px solid #0a0a0a;border-radius:1px;cursor:crosshair;display:none;z-index:5;touch-action:none}
+.g-fill-handle::after{content:'';position:absolute;inset:-8px}
+.g-agenda td.g-ag-selected .g-fill-handle{display:block}
+.g-agenda td.g-fill-preview{background:rgba(244,119,32,.20)!important;box-shadow:inset 0 0 0 1.5px var(--brand2)}
+#g-ag-wrap.g-filling{cursor:crosshair;user-select:none;-webkit-user-select:none}
 .g-ag-cell::-webkit-scrollbar{display:none}
 .g-ag-cell:hover{border-color:var(--border)}
 .g-ag-cell:focus{border-color:var(--brand);background:var(--surface2)}
@@ -2270,7 +2282,7 @@ textarea.g-auto{resize:none;overflow:hidden;line-height:1.45}
     <div class="side-sec">Ferramentas</div>
     <a class="side-link" href="https://gaberoviva-cloud.github.io/Pages/central_preventivas_tradimaq.html" target="_blank" rel="noopener noreferrer" title="Abrir a Central de Preventivas em nova aba"><span class="side-ico">🗂️</span><span class="side-lbl">Preventivas</span><span class="side-ext">↗</span></a>
     <a class="side-link" href="https://gaberoviva-cloud.github.io/Pages/Gerenciador_PDF.html" target="_blank" rel="noopener noreferrer" title="Abrir o Gerenciador de PDFs (Documentos) em nova aba"><span class="side-ico">📄</span><span class="side-lbl">Documentos</span><span class="side-ext">↗</span></a>
-    <div class="side-foot">V4.6.3 Gestão<br>Preventivas e Documentos abrem em nova aba, sem perder o dashboard.</div>
+    <div class="side-foot">V4.6.4 Gestão<br>Preventivas e Documentos abrem em nova aba, sem perder o dashboard.</div>
     <button class="side-toggle" id="side-toggle-btn" onclick="sideToggle()" title="Recolher/expandir o menu" aria-label="Recolher ou expandir o menu lateral"><span class="side-ico" id="side-toggle-ico">⟨</span><span class="side-lbl">Recolher menu</span></button>
   </aside>
   <div id="side-backdrop" onclick="sideFecharGaveta()" aria-hidden="true"></div>
@@ -3053,7 +3065,7 @@ textarea.g-auto{resize:none;overflow:hidden;line-height:1.45}
         <span class="g-backup-status"></span>
       </div>
       <div class="g-wrap" id="g-ag-wrap"></div>
-      <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.6">Fim de semana destacado em laranja claro, hoje com borda laranja. FÉRIAS, FERIADO/FOLGA e CORRETIVA ganham cor automática para leitura rápida.</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.6">Fim de semana destacado em laranja claro, hoje com borda laranja. FÉRIAS, FERIADO/FOLGA e CORRETIVA ganham cor automática para leitura rápida. <b style="color:var(--text2)">Arraste o quadradinho do canto da célula para copiar, igual ao Excel · Ctrl+Z desfaz</b>.</div>
     </div>
 
 
@@ -7505,19 +7517,39 @@ function gAgendaEdit(el){
   const k=el.dataset.ti+'|'+el.dataset.linha+'|'+el.dataset.dia;
   if(el.value)m.cells[k]=el.value; else delete m.cells[k];
   el.className='g-ag-cell'+gAgendaCellCls(el.value);
+  _gAgUndo=null; /* edição manual: Ctrl+Z volta a ser o desfazer do texto */
   gAgendaGrow(el);
   gSave();
 }
 /* Altura padrão = 3 linhas (57px no CSS). Texto maior cresce só
    enquanto a célula está em edição; ao sair, volta ao padrão. */
 function gAgendaGrow(el){
-  if(document.activeElement!==el)return;
+  if(document.activeElement!==el){gAgendaCenter(el);return;}
+  el.style.paddingTop='5px';
   el.style.height='57px';
   el.style.height=Math.max(57,el.scrollHeight+2)+'px';
+  gAgendaCenter(el);
 }
 function gAgendaBlur(el){
   el.style.height='';
   el.scrollTop=0;
+  gAgendaCenter(el);
+  if(!_gAgFill){const td=el.closest('td');if(td)td.classList.remove('g-ag-selected');}
+}
+/* V4.6.4 · texto centralizado na célula (horizontal no CSS;
+   vertical aqui: respiro superior calculado p/ o bloco de texto
+   ficar no meio dos 57px — na leitura e na edição) */
+function gAgendaCenter(el){
+  if(!el)return;
+  el.style.paddingTop='5px';
+  const h=el.clientHeight||57;
+  const extra=Math.max(0,Math.floor((h-el.scrollHeight)/2));
+  if(extra)el.style.paddingTop=(5+extra)+'px';
+}
+function gAgendaFocus(el){
+  document.querySelectorAll('#g-ag-wrap td.g-ag-selected').forEach(td=>td.classList.remove('g-ag-selected'));
+  const td=el.closest('td'); if(td)td.classList.add('g-ag-selected');
+  gAgendaGrow(el);
 }
 function gAgendaCellCls(v){
   const s=gNorm(v);
@@ -7526,6 +7558,151 @@ function gAgendaCellCls(v){
   if(s.includes('CORRETIVA'))return ' g-corretiva';
   return '';
 }
+
+/* ── V4.6.4 · Alça de preenchimento estilo Excel ──────────────────
+   Arrastar o quadradinho do canto inferior direito copia o conteúdo
+   da célula de origem para todo o intervalo arrastado (lados e/ou
+   cima/baixo), sobrescrevendo — célula vazia limpa o intervalo.
+   Prévia destacada ao arrastar, Esc cancela, Ctrl+Z desfaz a
+   última cópia. Toque: arrastar pela alcinha (touch-action:none)
+   sem brigar com a rolagem do resto da grade. */
+let _gAgFill=null;   /* arrasto em andamento */
+let _gAgUndo=null;   /* última cópia por arrastar (p/ Ctrl+Z) */
+function gAgendaFillRange(origem,destino){
+  /* linha lógica = técnico*2 + linha de atividade; coluna = dia */
+  const r1=+origem.ti*2+ +origem.linha, r2=+destino.ti*2+ +destino.linha;
+  const c1=+origem.dia, c2=+destino.dia;
+  const out=[];
+  for(let r=Math.min(r1,r2);r<=Math.max(r1,r2);r++)
+    for(let c=Math.min(c1,c2);c<=Math.max(c1,c2);c++)
+      out.push({ti:Math.floor(r/2),linha:r%2,dia:c});
+  return out;
+}
+function gAgendaFillApply(m,origem,destino,valor){
+  /* devolve o retrato anterior do intervalo (p/ desfazer) */
+  const antes={};
+  gAgendaFillRange(origem,destino).forEach(pos=>{
+    if(pos.ti===+origem.ti&&pos.linha===+origem.linha&&pos.dia===+origem.dia)return;
+    const k=pos.ti+'|'+pos.linha+'|'+pos.dia;
+    antes[k]=Object.prototype.hasOwnProperty.call(m.cells,k)?m.cells[k]:null;
+    if(valor)m.cells[k]=valor; else delete m.cells[k];
+  });
+  return antes;
+}
+function gAgendaFillUndoApply(m,antes){
+  Object.keys(antes||{}).forEach(k=>{
+    if(antes[k]==null)delete m.cells[k]; else m.cells[k]=antes[k];
+  });
+}
+function gAgendaFillStart(ev,handle){
+  ev.preventDefault(); ev.stopPropagation();
+  const td=handle.closest('td');
+  const ta=td?td.querySelector('textarea.g-ag-cell'):null;
+  if(!ta)return;
+  const origem={ti:+ta.dataset.ti,linha:+ta.dataset.linha,dia:+ta.dataset.dia};
+  _gAgFill={origem:origem,valor:ta.value,atual:origem,cancelado:false,
+            x:ev.clientX,y:ev.clientY,wrap:document.getElementById('g-ag-wrap')};
+  if(_gAgFill.wrap)_gAgFill.wrap.classList.add('g-filling');
+  document.addEventListener('pointermove',gAgendaFillMove);
+  document.addEventListener('pointerup',gAgendaFillEnd);
+  document.addEventListener('pointercancel',gAgendaFillCancel);
+  document.addEventListener('keydown',gAgendaFillKey,true);
+  /* rolagem automática ao arrastar perto das bordas da caixa */
+  _gAgFill.timer=setInterval(gAgendaFillAutoScroll,50);
+}
+function gAgendaFillTarget(x,y){
+  const els=document.elementsFromPoint?document.elementsFromPoint(x,y):[];
+  for(const el of els){
+    const ta=el.closest?el.closest('textarea.g-ag-cell'):null;
+    if(ta)return {ti:+ta.dataset.ti,linha:+ta.dataset.linha,dia:+ta.dataset.dia};
+  }
+  return null;
+}
+function gAgendaFillPreview(){
+  const wrap=document.getElementById('g-ag-wrap'); if(!wrap||!_gAgFill)return;
+  wrap.querySelectorAll('td.g-fill-preview').forEach(td=>td.classList.remove('g-fill-preview'));
+  const alvo=new Set(gAgendaFillRange(_gAgFill.origem,_gAgFill.atual)
+    .map(p=>p.ti+'|'+p.linha+'|'+p.dia));
+  wrap.querySelectorAll('textarea.g-ag-cell').forEach(ta=>{
+    const k=ta.dataset.ti+'|'+ta.dataset.linha+'|'+ta.dataset.dia;
+    if(alvo.has(k)){const td=ta.closest('td');if(td)td.classList.add('g-fill-preview');}
+  });
+}
+function gAgendaFillMove(ev){
+  if(!_gAgFill)return;
+  _gAgFill.x=ev.clientX; _gAgFill.y=ev.clientY;
+  const alvo=gAgendaFillTarget(ev.clientX,ev.clientY);
+  if(alvo){_gAgFill.atual=alvo;gAgendaFillPreview();}
+}
+function gAgendaFillAutoScroll(){
+  if(!_gAgFill||!_gAgFill.wrap)return;
+  const wrap=_gAgFill.wrap,r=wrap.getBoundingClientRect(),m=42,passo=26;
+  let dx=0,dy=0;
+  if(_gAgFill.x<r.left+m)dx=-passo; else if(_gAgFill.x>r.right-m)dx=passo;
+  if(_gAgFill.y<r.top+m)dy=-passo; else if(_gAgFill.y>r.bottom-m)dy=passo;
+  if(!dx&&!dy)return;
+  wrap.scrollLeft+=dx; wrap.scrollTop+=dy;
+  const alvo=gAgendaFillTarget(_gAgFill.x,_gAgFill.y);
+  if(alvo){_gAgFill.atual=alvo;gAgendaFillPreview();}
+}
+function gAgendaFillCleanup(){
+  document.removeEventListener('pointermove',gAgendaFillMove);
+  document.removeEventListener('pointerup',gAgendaFillEnd);
+  document.removeEventListener('pointercancel',gAgendaFillCancel);
+  document.removeEventListener('keydown',gAgendaFillKey,true);
+  const wrap=document.getElementById('g-ag-wrap');
+  if(wrap){wrap.classList.remove('g-filling');
+    wrap.querySelectorAll('td.g-fill-preview').forEach(td=>td.classList.remove('g-fill-preview'));}
+  if(_gAgFill&&_gAgFill.timer)clearInterval(_gAgFill.timer);
+  _gAgFill=null;
+}
+function gAgendaFillKey(ev){
+  if(ev.key==='Escape'&&_gAgFill){ev.preventDefault();ev.stopPropagation();gAgendaFillCancel();}
+}
+function gAgendaFillCancel(){ gAgendaFillCleanup(); }
+function gAgendaFillEnd(){
+  if(!_gAgFill)return;
+  const fill=_gAgFill;
+  gAgendaFillCleanup();
+  const destino=fill.atual;
+  if(destino.ti===fill.origem.ti&&destino.linha===fill.origem.linha&&destino.dia===fill.origem.dia)return;
+  const m=gAgendaMes(_g.ui.lugar,_g.ui.ano,_g.ui.mes);
+  const antes=gAgendaFillApply(m,fill.origem,destino,fill.valor);
+  _gAgUndo={lugar:_g.ui.lugar,ano:+_g.ui.ano,mes:+_g.ui.mes,antes:antes,origem:fill.origem};
+  gSave(true); /* autosave + marca alterações não salvas na planilha */
+  gRenderAgenda();
+  gAgendaRefocus(fill.origem);
+  const n=Object.keys(antes).length;
+  gToast('✓ Copiado para '+n+' célula(s) · Ctrl+Z desfaz');
+}
+function gAgendaRefocus(pos){
+  const wrap=document.getElementById('g-ag-wrap'); if(!wrap)return;
+  const ta=wrap.querySelector('textarea.g-ag-cell[data-ti="'+pos.ti+'"][data-linha="'+pos.linha+'"][data-dia="'+pos.dia+'"]');
+  if(!ta)return;
+  ta.focus();
+  try{ta.setSelectionRange(ta.value.length,ta.value.length);}catch(e){}
+}
+function gAgendaUndoFill(){
+  if(!_gAgUndo)return false;
+  const u=_gAgUndo; _gAgUndo=null;
+  const m=gAgendaMes(u.lugar,u.ano,u.mes);
+  gAgendaFillUndoApply(m,u.antes);
+  gSave(true);
+  if(u.lugar===_g.ui.lugar&&u.ano===+_g.ui.ano&&u.mes===+_g.ui.mes){
+    gRenderAgenda(); gAgendaRefocus(u.origem);
+  }
+  gToast('↩ Cópia desfeita');
+  return true;
+}
+document.addEventListener('keydown',e=>{
+  if(!(e.ctrlKey||e.metaKey)||e.shiftKey||String(e.key).toLowerCase()!=='z')return;
+  if(!_gAgUndo)return;
+  const tab=document.getElementById('tab-agenda');
+  if(!tab||!tab.classList.contains('active'))return;
+  e.preventDefault();
+  gAgendaUndoFill();
+});
+
 function gRenderAgenda(){
   gLoad();
   const wrap=document.getElementById('g-ag-wrap'); if(!wrap)return;
@@ -7552,13 +7729,14 @@ function gRenderAgenda(){
       for(let d=1;d<=dias;d++){
         const dt=new Date(ano,mes-1,d),fds=dt.getDay()===0||dt.getDay()===6;
         const v=m.cells[ti+'|'+linha+'|'+d]||'';
-        rows+='<td class="'+(fds?'g-fds ':'')+(ehMesAtual&&hoje.getDate()===d?'g-hoje':'')+'"><textarea class="g-ag-cell'+gAgendaCellCls(v)+'" rows="3" data-ti="'+ti+'" data-linha="'+linha+'" data-dia="'+d+'" oninput="gAgendaEdit(this)" onfocus="gAgendaGrow(this)" onblur="gAgendaBlur(this)">'+gEsc(v)+'</textarea></td>';
+        rows+='<td class="'+(fds?'g-fds ':'')+(ehMesAtual&&hoje.getDate()===d?'g-hoje':'')+'"><textarea class="g-ag-cell'+gAgendaCellCls(v)+'" rows="3" data-ti="'+ti+'" data-linha="'+linha+'" data-dia="'+d+'" oninput="gAgendaEdit(this)" onfocus="gAgendaFocus(this)" onblur="gAgendaBlur(this)">'+gEsc(v)+'</textarea><span class="g-fill-handle" title="Arraste para copiar, igual ao Excel" onpointerdown="gAgendaFillStart(event,this)"></span></td>';
       }
       rows+='</tr>';
     }
     return rows;
   }).join('');
   wrap.innerHTML='<table class="g-table g-agenda"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>';
+  wrap.querySelectorAll('textarea.g-ag-cell').forEach(gAgendaCenter);
   wrap.scrollLeft=scrollL;wrap.scrollTop=scrollT;
   if(ehMesAtual&&!scrollL){
     const th=wrap.querySelector('th.g-hoje');
@@ -8444,6 +8622,11 @@ function gBuildAgendaWorkbook(lugar,ano){
     });
     const ws=XLSX.utils.aoa_to_sheet(aoa);
     ws['!merges']=merges;
+    /* centralizado (horizontal/vertical) + quebra de texto, como na tela */
+    Object.keys(ws).forEach(ref=>{
+      if(ref[0]==='!')return;
+      ws[ref].s={alignment:{horizontal:'center',vertical:'center',wrapText:true}};
+    });
     ws['!cols']=[{wch:24}].concat(Array.from({length:dias},()=>({wch:40}))); /* dia dobrado: 20→40 */
     ws['!rows']=aoa.map((_,i)=>({hpt:i<3?undefined:((i-3)%4===1||(i-3)%4===3?8:54)})); /* atividade: 3 linhas */
     gFormatarDatas(ws,Array.from({length:dias},(_,i)=>i+1));
