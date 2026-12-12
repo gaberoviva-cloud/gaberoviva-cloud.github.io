@@ -1,8 +1,42 @@
 <!DOCTYPE html>
 <!--
   TRADIMAQ · STATUS DIÁRIO
-  APP_VERSION: 1.2.0
-  APP_UPDATED: 2026-10-20
+  APP_VERSION: 1.4.2
+  APP_UPDATED: 2026-12-12
+
+  CHANGELOG 1.4.2
+  - Cabeçalho mobile mais enxuto: título menor, logo e chips compactos,
+    sobrando mais tela para a lista (pedido do Gabriel no teste real).
+
+  CHANGELOG 1.4.1
+  - Ajuste pelo teste real no celular: equipamentos voltam a LISTA compacta
+    (cards da 1.4.0 ficaram grandes demais) e as ações voltam ao botão
+    flutuante (a barra fixa embaixo ocupava tela demais).
+  - Mantidos: topo/busca/filtros fixos, contador X de Y, modais em folha
+    inferior, campos 16px sem zoom automático e salvamento sem mudança.
+
+  CHANGELOG 1.4.0
+  - Lapidação mobile (uso principal no celular): barra de ações fixa embaixo
+    com Importar, PDF, Excel, WhatsApp e Limpar sempre ao alcance do polegar.
+  - Equipamentos viram cards no celular: TPE/modelo/série em destaque,
+    horímetro com teclado numérico e status em botões grandes tocáveis,
+    sem rolagem horizontal. A tabela continua igual no desktop.
+  - Topo fixo e enxuto no celular: filial, busca, filtro e pills sempre
+    visíveis, com contador de preenchimento (X de Y com status).
+  - Modais de filial, carga e combustível como folha inferior no celular.
+  - Alvos de toque de ~44px e campos em 16px (sem zoom automático).
+  - Salvamento, chaves, PDF, Excel, WhatsApp e importação sem mudança.
+
+  CHANGELOG 1.3.0
+  - Bibliotecas pesadas (XLSX, jsPDF, PDF.js e Chart.js) carregam sob demanda:
+    a tela abre sem baixar o que só é usado ao importar/exportar.
+  - Gráficos só carregam quando entram na tela.
+  - Upload de PDF por arrastar e soltar ou colar (Ctrl+V), com validação.
+  - Bancos de frota e técnicos carregam em paralelo, com timeout.
+  - Data local corrigida (não usa mais UTC, que virava o dia de madrugada).
+  - Escape de dados vindos do banco/PDF antes de montar a tabela.
+  - Acessibilidade: zoom liberado, labels, foco visível, aria e Esc fecha modais/FAB.
+  - Design alinhado à Central do Controlador (mesmo laranja e raios).
 
   CHANGELOG 1.2.0
   - Importação de PDF textual gerado pelo próprio Status Diário.
@@ -19,7 +53,8 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Status Diário Tradimaq — controle operacional de frota com importação e exportação em PDF e Excel." />
   <title>Tradimaq · Status Diário</title>
 
   <link rel="icon" type="image/png" href="https://gaberoviva-cloud.github.io/Data/5202113.png" />
@@ -33,13 +68,12 @@
   <link rel="manifest" id="pwa-manifest" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <!-- XLSX, jsPDF, PDF.js e Chart.js são carregados sob demanda (ver loadLib).
+       Antes eram 6 scripts bloqueantes no <head>: a tela esperava todos baixarem. -->
 
   <style>
     :root {
@@ -939,6 +973,235 @@
       .obs{font-size:13px;min-height:54px}
     }
 
+
+    /* ── 1.3.0 · polimento visual e acessibilidade ── */
+    :root{--brand:#f47720;--brand-dark:#d95f0e;--radius:10px;--focus-ring:0 0 0 3px rgba(244,119,32,.35)}
+    html{-webkit-tap-highlight-color:transparent}
+    button,input,select,textarea{touch-action:manipulation}
+    :focus-visible{outline:2px solid var(--brand);outline-offset:2px;box-shadow:var(--focus-ring)}
+    .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .stat-card{position:relative}
+    .stat-card::before{content:'';position:absolute;inset:0 auto auto 0;width:100%;height:3px;background:transparent}
+    .stat-card.s-disponivel::before{background:#2d7a3f}.stat-card.s-preventiva::before{background:#1565c0}
+    .stat-card.s-corretiva::before{background:#c62828}.stat-card.s-checklist::before{background:#555}
+    .stat-card.s-alugada::before{background:#c9ced6}
+    .pill{min-height:32px}
+    .loc-chip{border:1px solid #393e44;font-family:inherit;color:#fff}
+    #toast{max-width:min(92vw,460px);text-align:center;line-height:1.35}
+    #equipamentos-table tbody tr{transition:background-color .12s ease}
+    #drop-overlay{position:fixed;inset:0;z-index:30000;display:none;align-items:center;justify-content:center;
+      background:rgba(23,25,27,.72);backdrop-filter:blur(3px);padding:20px}
+    #drop-overlay.show{display:flex}
+    .drop-card{border:2px dashed var(--brand);border-radius:18px;background:#17191b;color:#fff;
+      padding:34px 42px;text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.45)}
+    .drop-card strong{display:block;font-size:20px;margin-bottom:6px}
+    .drop-card span{color:#c8cdd3;font-size:13px}
+    .fab-action-btn[aria-busy="true"]{opacity:.55;pointer-events:none}
+    @media (max-width:700px){
+      .search-wrap input,.model-select{font-size:16px} /* evita zoom automático no iOS */
+      .pill{min-height:36px}
+      .status-radio{width:22px;height:22px}
+    }
+    @media (prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+    }
+    @media print{#drop-overlay{display:none!important}}
+
+    /* ══════════════════════════════════════════════
+       1.4.1 · MOBILE: LISTA COMPACTA + BOTÃO FLUTUANTE (teste real do Gabriel)
+       Mesma tabela/DOM/estado: no celular cada linha é uma faixa compacta via CSS.
+       Desktop, salvamento, PDF, Excel e WhatsApp sem mudança.
+       ══════════════════════════════════════════════ */
+    #progresso-preenchimento{font:600 11px 'IBM Plex Mono',monospace;color:#5c6470;white-space:nowrap}
+    @media (max-width:720px){
+      body{padding-bottom:calc(80px + env(safe-area-inset-bottom));background:#eef0f2;font-size:14px}
+
+      /* Topo fixo e enxuto: filial + meta sempre visíveis */
+      .page-header{position:sticky;top:0;z-index:40;min-height:46px;padding:4px 8px;gap:6px}
+      .page-header-left{gap:7px;min-width:0}
+      .tradimaq-mark{width:62px;height:21px}
+      .header-copy{padding-left:7px;min-width:0}
+      .page-header h1{font-size:12px;font-weight:600;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .page-header .subtitle{display:none}
+      .header-right{gap:5px}
+      .loc-chip{min-height:36px;padding:6px 9px!important;font-size:12px!important;border-radius:9px!important}
+      #kpi-paradas{min-height:36px;padding:6px 8px!important;font-size:11px!important;border-radius:9px!important}
+
+      /* Contadores legíveis, rolando de lado se precisar */
+      .dashboard{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+      .dashboard::-webkit-scrollbar{display:none}
+      .stat-card{flex:1 0 88px;padding:6px 6px 5px;display:block;text-align:center}
+      .stat-label{font-size:10px;letter-spacing:.04em}
+      .stat-value{font-size:19px;margin-top:1px}
+
+      /* Mantenedor + data lado a lado, campos grandes sem zoom automático */
+      .form-section{padding:8px 10px}
+      .form-section>div:first-child{gap:8px!important;flex-wrap:nowrap!important}
+      .form-section>div:first-child>.form-group:first-child{flex:1 1 auto!important;min-width:0!important}
+      .form-section>div:first-child>.form-group:nth-child(2){flex:0 0 148px!important;min-width:148px!important}
+      .form-group label,.obs-label{font-size:11px;margin-bottom:5px}
+      #mantenedor{height:44px;font-size:16px;padding:10px 12px;border-radius:10px}
+      .form-group input[type="date"]{height:44px;font-size:16px;padding:8px;border-radius:10px;width:100%}
+      .tech-combo-item{padding:13px 12px;min-height:48px}
+      .tech-combo-name{font-size:15px}
+      .tech-combo-meta{font-size:11px}
+      .obs{min-height:48px;font-size:16px;padding:10px 12px;border-radius:10px}
+
+      /* Busca + modelo + pills fixos abaixo do topo */
+      .toolbar{position:sticky;top:52px;z-index:35;padding:6px 8px;gap:6px;background:#f7f8f9;box-shadow:0 4px 12px rgba(17,24,39,.08)}
+      .search-wrap{flex:1 1 100%}
+      .search-wrap input{height:40px;font-size:16px;padding:10px 12px 10px 38px;border-radius:10px}
+      .search-icon{left:12px;font-size:16px}
+      .model-select{flex:1 1 150px;min-width:0;max-width:none;height:38px;font-size:16px;border-radius:10px;padding-left:10px}
+      #progresso-preenchimento{align-self:center;font-size:12px}
+      .filter-pills{flex:1 1 100%;gap:6px;padding-bottom:2px}
+      .pill{min-height:36px;padding:7px 13px;font-size:12.5px;border-radius:99px}
+      .legend{display:none}
+
+      /* Equipamentos em LISTA compacta, sem rolagem horizontal */
+      .table-container{max-height:none;overflow:visible;background:#eef0f2;padding:6px;border-bottom:none}
+      #equipamentos-table{display:block;min-width:0;width:100%;font-size:14px}
+      #equipamentos-table thead{display:none}
+      #equipamentos-table tbody{display:block}
+      #equipamentos-table tbody tr{
+        display:grid;gap:3px 6px;margin:0 0 5px;padding:5px 8px;
+        background:#fff;border:1px solid #dfe3e8;border-radius:10px;
+        box-shadow:0 1px 3px rgba(17,24,39,.06);
+        grid-template-columns:repeat(12,1fr);
+        grid-template-areas:
+          "modelo modelo modelo tpe tpe tpe energia energia energia horim horim horim"
+          "disp disp disp prev prev prev corr corr corr check check check";
+      }
+      #equipamentos-table tbody tr.hidden-row{display:none!important}
+      #equipamentos-table tbody tr.group-start{border-top:3px solid var(--brand)}
+      #equipamentos-table td{
+        display:block;height:auto;min-width:0!important;width:auto!important;
+        padding:0;border:none;position:static!important;background:transparent!important;
+        white-space:normal;text-align:left;
+      }
+      #equipamentos-table td:nth-child(1){grid-area:modelo;font-size:13px;font-weight:700;line-height:1.15;align-self:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #equipamentos-table td:nth-child(2){grid-area:tpe;font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:600;align-self:center;white-space:nowrap}
+      /* Série segue no DOM (busca/PDF/Excel), fora da lista pra caber mais */
+      #equipamentos-table td:nth-child(3){display:none!important}
+      #equipamentos-table td:nth-child(4){grid-area:energia;align-self:stretch}
+      #equipamentos-table td:nth-child(5){grid-area:horim}
+      #equipamentos-table td:nth-child(6){grid-area:disp}
+      #equipamentos-table td:nth-child(7){grid-area:prev}
+      #equipamentos-table td:nth-child(8){grid-area:corr}
+      #equipamentos-table td:nth-child(9){grid-area:check}
+      .energia-cell{min-height:30px;display:flex!important;align-items:center;align-self:center}
+      .carga-badge,.comb-badge{flex:1;justify-content:center;text-align:center;font-size:11px;line-height:1.05;padding:4px;min-height:30px;border-radius:8px}
+      .horimetro-input{
+        width:100%;min-height:30px;font-size:16px;padding:4px 6px;
+        border:1px solid #cfd4da;border-radius:8px;background:#f7f8f9;text-align:center;
+      }
+      /* Status: o próprio checkbox vira pílula curta, os 4 numa fileira só */
+      #equipamentos-table .status-radio{
+        appearance:none;-webkit-appearance:none;
+        display:flex;align-items:center;justify-content:center;
+        width:100%;height:35px;margin:0;cursor:pointer;
+        border:1.5px solid #cfd4da;border-radius:8px;background:#fff;
+        font:600 12px 'IBM Plex Sans',sans-serif;color:#374151;
+        transition:background-color .12s ease,border-color .12s ease,color .12s ease;
+      }
+      #equipamentos-table .status-radio[data-status="disponivel"]::after{content:'Disp.'}
+      #equipamentos-table .status-radio[data-status="preventiva"]::after{content:'Prev.'}
+      #equipamentos-table .status-radio[data-status="corretiva"]::after{content:'Corr.'}
+      #equipamentos-table .status-radio[data-status="checklist"]::after{content:'Check'}
+      #equipamentos-table .status-radio[data-status="disponivel"]{color:#2d7a3f;border-color:#a9d3b4}
+      #equipamentos-table .status-radio[data-status="preventiva"]{color:#1565c0;border-color:#a9c8e8}
+      #equipamentos-table .status-radio[data-status="corretiva"]{color:#b4232d;border-color:#e3a7ab}
+      #equipamentos-table .status-radio[data-status="checklist"]{color:#555b63;border-color:#c3c8cf}
+      #equipamentos-table .status-radio:checked{color:#fff}
+      #equipamentos-table .status-radio[data-status="disponivel"]:checked{background:#2d7a3f;border-color:#2d7a3f}
+      #equipamentos-table .status-radio[data-status="preventiva"]:checked{background:#1565c0;border-color:#1565c0}
+      #equipamentos-table .status-radio[data-status="corretiva"]:checked{background:#b4232d;border-color:#b4232d}
+      #equipamentos-table .status-radio[data-status="checklist"]:checked{background:#555b63;border-color:#555b63}
+      #equipamentos-table .status-radio:active{transform:scale(.98)}
+      /* Linha tingida pelo status marcado */
+      #equipamentos-table tbody tr.disponivel{background:#eef7f0;border-color:#a9d3b4}
+      #equipamentos-table tbody tr.preventiva{background:#eef5fc;border-color:#a9c8e8}
+      #equipamentos-table tbody tr.corretiva{background:#fdf0f1;border-color:#e3a7ab}
+      #equipamentos-table tbody tr.checklist{background:#f1f2f4;border-color:#c3c8cf}
+
+      .chart-section{padding:14px 10px}
+      .chart-container{height:300px}
+      .page-footer{padding:12px 10px calc(18px + env(safe-area-inset-bottom));font-size:11px}
+
+      /* Botão flutuante de volta: expande as ações, sem ocupar a tela */
+      .fab-container{
+        left:auto;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));gap:8px;
+        background:transparent;border-top:none;padding:0;box-shadow:none;
+      }
+      .fab-group{
+        flex-direction:column;align-items:flex-end;gap:8px;
+        max-height:0;opacity:0;overflow:hidden;width:auto;
+      }
+      .fab-group.open{max-height:340px;opacity:1}
+      .fab-action{flex:none;flex-direction:row;gap:8px;min-width:0}
+      .fab-action:last-child{flex:none;border-left:none;margin-left:0;padding-left:0}
+      .fab-action-btn{width:46px;max-width:none;height:46px;border-radius:50%;font-size:17px;margin:0}
+      .fab-action:last-child .fab-action-btn{background:#6b7280;box-shadow:0 3px 10px rgba(0,0,0,.18);color:#fff}
+      .fab-action-label{
+        background:#25292e;box-shadow:0 2px 8px rgba(0,0,0,.18);padding:6px 10px;border-radius:99px;
+        font-size:12px;font-weight:600;color:#fff;text-align:left;white-space:nowrap;
+      }
+      .fab-action:last-child .fab-action-label{color:#fff}
+      .fab-main{display:flex;width:54px;height:54px;border-radius:50%;font-size:20px}
+      #toast{bottom:calc(82px + env(safe-area-inset-bottom));right:50%;transform:translate(50%,8px)}
+      #toast.show{transform:translate(50%,0)}
+
+      /* Modais como folha inferior */
+      .modal{align-items:flex-end}
+      .modal-content{
+        width:100%;max-width:none;border-radius:18px 18px 0 0;
+        padding:20px 16px calc(16px + env(safe-area-inset-bottom));
+      }
+      .modal-content h4{font-size:17px}
+      .modal-buttons{gap:10px}
+      .modal-buttons button{min-height:52px;font-size:15px;border-radius:12px;padding:12px}
+      .modal-close{width:100%;min-height:48px;font-size:14px;border-radius:12px}
+      #loc-modal{align-items:flex-end}
+      .loc-modal-content{
+        width:100%;border-radius:18px 18px 0 0;
+        padding:22px 16px calc(16px + env(safe-area-inset-bottom));
+      }
+      .loc-modal-content h3{font-size:18px}
+      .loc-modal-content p{font-size:13px}
+      .loc-btn{min-height:68px;font-size:15px;border-radius:12px}
+      .loc-confirm{min-height:54px;font-size:16px;border-radius:12px}
+    }
+
+    /* Geração de PDF e impressão: volta a tabela, mesmo no celular */
+    @media (max-width:720px){
+      body.pdf-generating{padding-bottom:0}
+      body.pdf-generating .page-header{position:static}
+      body.pdf-generating .table-container{padding:0;background:#fff}
+      body.pdf-generating #equipamentos-table{display:table}
+      body.pdf-generating #equipamentos-table thead{display:table-header-group}
+      body.pdf-generating #equipamentos-table tbody{display:table-row-group}
+      body.pdf-generating #equipamentos-table tbody tr{display:table-row}
+      body.pdf-generating #equipamentos-table tbody tr.hidden-row{display:none!important}
+      body.pdf-generating #equipamentos-table td{display:table-cell}
+      body.pdf-generating #equipamentos-table td:nth-child(3){display:none!important}
+      body.pdf-generating #equipamentos-table td::before{content:none!important}
+      body.pdf-generating #equipamentos-table .status-radio{
+        appearance:auto;-webkit-appearance:auto;width:12px;height:12px;border:none;background:transparent;
+      }
+      body.pdf-generating #equipamentos-table .status-radio::after{content:none}
+      body.pdf-generating .horimetro-input{font-size:7.5px;min-height:0;border:none;background:transparent}
+    }
+    @media print{
+      .fab-container{display:none!important}
+      #equipamentos-table{display:table!important;min-width:0}
+      #equipamentos-table thead{display:table-header-group!important}
+      #equipamentos-table tbody{display:table-row-group!important}
+      #equipamentos-table tbody tr{display:table-row!important}
+      #equipamentos-table td{display:table-cell!important}
+      #equipamentos-table td::before{content:none!important}
+      #equipamentos-table .status-radio{appearance:auto;-webkit-appearance:auto;width:14px;height:14px}
+      #equipamentos-table .status-radio::after{content:none}
+    }
   </style>
 </head>
 <body>
@@ -1013,9 +1276,9 @@
         <span id="kpi-text-full" class="kpi-full">— paradas</span>
         <span id="kpi-text-short" class="kpi-short" style="display:none;">—%</span>
       </div>
-      <div class="loc-chip" onclick="trocarFilial()" title="Trocar filial">
+      <button type="button" class="loc-chip" onclick="trocarFilial()" title="Trocar filial" aria-label="Trocar filial">
         📍 <span id="loc-label">—</span> ↕
-      </div>
+      </button>
     </div>
   </div>
 
@@ -1047,7 +1310,7 @@
   <div class="form-section">
     <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; width: 100%;">
       <div class="form-group" style="flex: 1; min-width: 160px;">
-        <label>Mantenedor</label>
+        <label for="mantenedor">Mantenedor</label>
         <div class="tech-combo">
           <input id="mantenedor" type="text" placeholder="Digite o nome..." autocomplete="off" autocapitalize="words"
                  oninput="filtrarTecnicos(this)" onfocus="filtrarTecnicos(this)" onblur="validarTecnico(this)" aria-label="Selecionar técnico">
@@ -1055,12 +1318,12 @@
         </div>
       </div>
       <div class="form-group" style="flex: 0 0 160px;">
-        <label>Data</label>
+        <label for="data">Data</label>
         <input type="date" id="data" />
       </div>
     </div>
     <div style="width: 100%;">
-      <div class="obs-label">Observações</div>
+      <label class="obs-label" for="observacoes">Observações</label>
       <textarea class="obs" id="observacoes" placeholder="Digite aqui..."></textarea>
       <div class="obs-print" id="observacoes-print"></div>
     </div>
@@ -1070,16 +1333,17 @@
   <div class="toolbar">
     <div class="search-wrap">
       <span class="search-icon">🔎</span>
-      <input type="text" id="busca" placeholder="Buscar TPE, modelo ou série...">
+      <input type="search" id="busca" placeholder="Buscar TPE, modelo ou série..." aria-label="Buscar equipamento por TPE, modelo ou série" autocomplete="off">
     </div>
-    <select id="modeloFiltro" class="model-select" onchange="setModelFilter(this.value)"><option value="all">Todos os modelos</option></select>
+    <select id="modeloFiltro" class="model-select" onchange="setModelFilter(this.value)" aria-label="Filtrar por modelo"><option value="all">Todos os modelos</option></select>
+    <div id="progresso-preenchimento" role="status" aria-live="polite" title="Equipamentos com status marcado"></div>
     <div class="filter-pills">
-      <button class="pill" data-filter="all" onclick="setFilter('all', this)">Todos</button>
-      <button class="pill p-disponivel" data-filter="disponivel" onclick="setFilter('disponivel', this)">Disponível</button>
-      <button class="pill p-preventiva" data-filter="preventiva" onclick="setFilter('preventiva', this)">Preventiva</button>
+      <button class="pill" data-filter="all" aria-pressed="true" onclick="setFilter('all', this)">Todos</button>
+      <button class="pill p-disponivel" data-filter="disponivel" aria-pressed="false" onclick="setFilter('disponivel', this)">Disponível</button>
+      <button class="pill p-preventiva" data-filter="preventiva" aria-pressed="false" onclick="setFilter('preventiva', this)">Preventiva</button>
       <button class="pill p-corretiva"  data-filter="corretiva"  onclick="setFilter('corretiva', this)">Corretiva</button>
       <button class="pill p-checklist"  data-filter="checklist"  onclick="setFilter('checklist', this)">Checklist</button>
-      <button class="pill p-alugada" data-filter="alugada" onclick="setFilter('alugada', this)">Alugada</button>
+      <button class="pill p-alugada" data-filter="alugada" aria-pressed="false" onclick="setFilter('alugada', this)">Alugada</button>
     </div>
   </div>
 
@@ -1099,6 +1363,7 @@
   <!-- Table -->
   <div class="table-container">
     <table id="equipamentos-table">
+      <caption class="sr-only">Equipamentos da filial e situação de cada um</caption>
       <thead>
         <tr>
           <th>Modelo</th>
@@ -1117,19 +1382,19 @@
   </div>
 
   <!-- Charts -->
-  <div class="chart-section"><div class="chart-title">Resumo de status</div><div class="chart-container"><canvas id="statusChart"></canvas></div></div>
-  <div class="chart-section" style="border-top:1px solid var(--gray-300);"><div class="chart-title">Disponíveis por modelo</div><div class="chart-container"><canvas id="modeloChart"></canvas></div></div>
-  <div class="chart-section" style="border-top:1px solid var(--gray-300);"><div class="chart-title">Corretivas por modelo</div><div class="chart-container"><canvas id="corretivaChart"></canvas></div></div>
+  <div class="chart-section"><div class="chart-title">Resumo de status</div><div class="chart-container"><canvas id="statusChart" role="img" aria-label="Gráfico de resumo de status"></canvas></div></div>
+  <div class="chart-section" style="border-top:1px solid var(--gray-300);"><div class="chart-title">Disponíveis por modelo</div><div class="chart-container"><canvas id="modeloChart" role="img" aria-label="Gráfico de disponíveis por modelo"></canvas></div></div>
+  <div class="chart-section" style="border-top:1px solid var(--gray-300);"><div class="chart-title">Corretivas por modelo</div><div class="chart-container"><canvas id="corretivaChart" role="img" aria-label="Gráfico de corretivas por modelo"></canvas></div></div>
 
   <div class="page-footer">
     <strong id="footer-total">Total: — equipamentos</strong> &nbsp;·&nbsp;
-    <span id="footer-loc" style="font-size:10px;">TRADIMAQ — Status Diário</span> &nbsp;·&nbsp; <span id="app-version" style="font-size:9px;opacity:.72;">v1.2.0</span>
+    <span id="footer-loc" style="font-size:10px;">TRADIMAQ — Status Diário</span> &nbsp;·&nbsp; <span id="app-version" style="font-size:9px;opacity:.72;">v1.4.2</span>
   </div>
 
 </div><!-- /main-container -->
 
 <!-- Modal carga -->
-<div id="cargaModal" class="modal">
+<div id="cargaModal" class="modal" role="dialog" aria-modal="true" aria-label="Status da bateria">
   <div class="modal-content">
     <h4>⚡ Status da Bateria</h4>
     <div class="modal-buttons" id="modalCargaButtons">
@@ -1143,7 +1408,7 @@
 </div>
 
 <!-- Modal combustível -->
-<div id="combModal" class="modal">
+<div id="combModal" class="modal" role="dialog" aria-modal="true" aria-label="Nível de combustível">
   <div class="modal-content">
     <h4>⛽ Nível de Combustível</h4>
     <div class="modal-buttons" id="modalCombButtons">
@@ -1159,17 +1424,18 @@
 <!-- Ações essenciais -->
 <div class="fab-container" id="fab-container">
   <div class="fab-group" id="fab-group">
-    <div class="fab-action"><span class="fab-action-label">Importar PDF</span><button class="fab-action-btn import-btn" onclick="abrirImportacaoPDF()" title="Importar PDF de Status">⇧</button></div>
-    <div class="fab-action"><span class="fab-action-label">Gerar PDF</span><button class="fab-action-btn pdf-btn" onclick="gerarPDF()" title="PDF">▤</button></div>
-    <div class="fab-action"><span class="fab-action-label">Gerar Excel</span><button class="fab-action-btn excel-btn" onclick="gerarExcel()" title="Excel">▦</button></div>
-    <div class="fab-action"><span class="fab-action-label">WhatsApp</span><button class="fab-action-btn whats-btn" onclick="enviarWhatsApp()" title="WhatsApp">↗</button></div>
-    <div class="fab-action"><span class="fab-action-label">Novo status / Limpar</span><button class="fab-action-btn clear-btn" onclick="limparTudo()" title="Limpar preenchimento desta filial">↺</button></div>
+    <div class="fab-action"><span class="fab-action-label">Importar</span><button class="fab-action-btn import-btn" id="import-pdf-btn" onclick="abrirImportacaoPDF()" title="Importar PDF de Status (ou arraste o PDF para a tela)" aria-label="Importar PDF de Status">⇧</button></div>
+    <div class="fab-action"><span class="fab-action-label">PDF</span><button class="fab-action-btn pdf-btn" onclick="gerarPDF()" aria-label="Gerar PDF" title="PDF">▤</button></div>
+    <div class="fab-action"><span class="fab-action-label">Excel</span><button class="fab-action-btn excel-btn" onclick="gerarExcel()" aria-label="Gerar Excel" title="Excel">▦</button></div>
+    <div class="fab-action"><span class="fab-action-label">WhatsApp</span><button class="fab-action-btn whats-btn" onclick="enviarWhatsApp()" aria-label="Enviar pelo WhatsApp" title="WhatsApp">↗</button></div>
+    <div class="fab-action"><span class="fab-action-label">Limpar</span><button class="fab-action-btn clear-btn" onclick="limparTudo()" aria-label="Novo status, limpar preenchimento" title="Limpar preenchimento desta filial">↺</button></div>
   </div>
-  <button class="fab-main fab-toggle-btn" id="fab-toggle" onclick="toggleFab()" title="Ações">＋</button>
+  <button class="fab-main fab-toggle-btn" id="fab-toggle" onclick="toggleFab()" title="Ações" aria-label="Abrir ações" aria-expanded="false" aria-controls="fab-group">＋</button>
 </div>
 
-<div id="toast"></div>
-<input type="file" id="pdf-import-input" accept="application/pdf,.pdf" hidden onchange="importarStatusPDF(event)">
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="drop-overlay" aria-hidden="true"><div class="drop-card"><strong>Solte o PDF para importar</strong><span>Status Diário Tradimaq · somente as máquinas do PDF são alteradas</span></div></div>
+<input type="file" id="pdf-import-input" accept="application/pdf,.pdf" hidden aria-label="Selecionar PDF de status para importar" onchange="importarStatusPDF(event)">
 
 <script>
 /* ══════════════════════════════════════════════
@@ -1179,8 +1445,8 @@ const DB_URL   = 'https://gaberoviva-cloud.github.io/Data/raiox-frota.json';
 const TECH_URL = 'https://gaberoviva-cloud.github.io/Data/tecnicos.json';
 const DB_CACHE = 'tradimaq_raiox_frota_status_cache_v1';
 const TECH_CACHE = 'tradimaq_tecnicos_status_cache_v1';
-const APP_VERSION = '1.2.0';
-const APP_UPDATED = '2026-10-20';
+const APP_VERSION = '1.4.2';
+const APP_UPDATED = '2026-12-12';
 
 const LOCAIS = {
   mg: { sigla:'MG', nome:'TRADIMAQ MATRIZ' },
@@ -1214,6 +1480,42 @@ let searchTerm='';
 let myStatusChart=null,myModeloChart=null,myCorretivaChart=null;
 let currentCargaTag=null,currentCombTag=null;
 let fabOpen=false;
+let eqByTag=new Map();
+
+/* ══════════════════════════════════════════════
+   BIBLIOTECAS SOB DEMANDA
+   A abertura da tela não baixa XLSX/jsPDF/PDF.js/Chart.js.
+   Cada uma só é buscada no primeiro uso e fica em cache do navegador.
+   ══════════════════════════════════════════════ */
+const LIB_URLS={
+  xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+  jspdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+  autotable:'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js',
+  pdfjs:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+  chart:'https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js',
+  datalabels:'https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js'
+};
+const _libPromises={};
+function loadLib(name){
+  if(!_libPromises[name]){
+    _libPromises[name]=new Promise((resolve,reject)=>{
+      const s=document.createElement('script');
+      s.src=LIB_URLS[name];s.async=true;
+      s.onload=()=>resolve();
+      s.onerror=()=>{delete _libPromises[name];reject(new Error('Não foi possível carregar um recurso ('+name+'). Verifique a conexão e tente de novo.'));};
+      document.head.appendChild(s);
+    });
+  }
+  return _libPromises[name];
+}
+async function loadLibs(names){for(const n of names)await loadLib(n);} // ordem importa (autotable/datalabels dependem da base)
+function hojeISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function debounce(fn,ms){let id;return(...a)=>{clearTimeout(id);id=setTimeout(()=>fn(...a),ms);};}
+async function fetchComTimeout(url,ms=12000){
+  const ctrl=new AbortController();const id=setTimeout(()=>ctrl.abort(),ms);
+  try{return await fetch(url,{cache:'no-cache',signal:ctrl.signal});}finally{clearTimeout(id);}
+}
+
 let selectedLocInModal=null;
 
 function normalizeText(v){return String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();}
@@ -1278,24 +1580,26 @@ function trocarFilial(){
 }
 
 async function carregarBancos(force=false){
+  const sufixo=force?'?v='+Date.now():'';
+  // Frota e técnicos em paralelo: antes um esperava o outro terminar.
+  const [frotaRes,techRes]=await Promise.allSettled([
+    (async()=>{const r=await fetchComTimeout(DB_URL+sufixo);if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();if(!d||!Array.isArray(d.equipamentos))throw new Error('Formato inválido');return d;})(),
+    (async()=>{const r=await fetchComTimeout(TECH_URL+sufixo);if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();return Array.isArray(d.tecnicos)?d.tecnicos:[];})()
+  ]);
   let frotaOk=false;
-  try{
-    const r=await fetch(DB_URL+(force?'?v='+Date.now():''),{cache:'no-cache'});
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    const data=await r.json();
-    if(!data||!Array.isArray(data.equipamentos))throw new Error('Formato inválido');
-    bancoFrota=data; localStorage.setItem(DB_CACHE,JSON.stringify(data)); frotaOk=true;
-  }catch(err){
-    const c=localStorage.getItem(DB_CACHE); if(c){bancoFrota=JSON.parse(c);frotaOk=true;} else throw err;
+  if(frotaRes.status==='fulfilled'){
+    bancoFrota=frotaRes.value;frotaOk=true;
+    try{localStorage.setItem(DB_CACHE,JSON.stringify(bancoFrota));}catch(e){/* cache cheio: segue sem gravar */}
+  }else{
+    const c=localStorage.getItem(DB_CACHE);
+    if(c){try{bancoFrota=JSON.parse(c);frotaOk=true;}catch(e){}}
+    if(!frotaOk)throw frotaRes.reason;
   }
-  try{
-    const r=await fetch(TECH_URL+(force?'?v='+Date.now():''),{cache:'no-cache'});
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    const data=await r.json();
-    tecnicos=Array.isArray(data.tecnicos)?data.tecnicos:[];
-    localStorage.setItem(TECH_CACHE,JSON.stringify(tecnicos));
-  }catch(err){
-    try{tecnicos=JSON.parse(localStorage.getItem(TECH_CACHE)||'[]')}catch{tecnicos=[]}
+  if(techRes.status==='fulfilled'){
+    tecnicos=techRes.value;
+    try{localStorage.setItem(TECH_CACHE,JSON.stringify(tecnicos));}catch(e){}
+  }else{
+    try{tecnicos=JSON.parse(localStorage.getItem(TECH_CACHE)||'[]')}catch(e){tecnicos=[]}
   }
   return frotaOk;
 }
@@ -1316,7 +1620,7 @@ async function iniciarComLocal(loc){
   }catch(err){
     ls.style.display='none';document.getElementById('main-container').style.display='block';
     const eb=document.getElementById('error-banner');eb.style.display='block';
-    eb.innerHTML=`⚠️ <strong>Erro ao carregar ${cfg.sigla}:</strong> ${err.message} — <a href="#" onclick="location.reload();return false;">tentar novamente</a>`;
+    eb.innerHTML=`⚠️ <strong>Erro ao carregar ${cfg.sigla}:</strong> ${escapeHtml(err.message||err)} — <a href="#" onclick="location.reload();return false;">tentar novamente</a>`;
     console.error(err);
   }
 }
@@ -1330,8 +1634,9 @@ function construirApp(cfg){
   document.getElementById('footer-loc').textContent=`${cfg.nome} — Status Diário`;
   activeFilter='all';activeModel='all';searchTerm='';
   document.getElementById('busca').value='';
-  document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));
-  document.querySelector('.pill[data-filter="all"]').classList.add('active');
+  document.querySelectorAll('.pill').forEach(p=>{p.classList.remove('active');p.setAttribute('aria-pressed','false');});
+  const pillAll=document.querySelector('.pill[data-filter="all"]');pillAll.classList.add('active');pillAll.setAttribute('aria-pressed','true');
+  eqByTag=new Map(equipamentos.map(e=>[e.tag,e]));
   buildModelFilter();buildTable();populateTechnicians();loadFromCache();
   document.getElementById('main-container').style.display='block';
 }
@@ -1339,7 +1644,7 @@ function construirApp(cfg){
 function buildModelFilter(){
   const counts={};
   equipamentos.forEach(eq=>{const k=modelGroupKey(eq.modelo);counts[k]=(counts[k]||0)+1});
-  const opts=Object.keys(counts).sort(compareModelOrder).map(k=>`<option value="${k.replace(/"/g,'&quot;')}">${k} · ${counts[k]}</option>`).join('');
+  const opts=Object.keys(counts).sort(compareModelOrder).map(k=>`<option value="${escapeHtml(k)}">${escapeHtml(k)} · ${counts[k]}</option>`).join('');
   document.getElementById('modeloFiltro').innerHTML='<option value="all">Todos os modelos</option>'+opts;
   document.getElementById('modeloFiltro').value='all';
 }
@@ -1401,16 +1706,17 @@ function buildTable(){
     if(i===0||modelGroupKey(equipamentos[i-1].modelo)!==groupKey)tr.classList.add('group-start');
     tr.dataset.modelo=normalizeText(eq.modelo);tr.dataset.grupo=groupKey;tr.dataset.tag=normalizeText(eq.tag);tr.dataset.serie=normalizeText(eq.serie);
     const tipo=inferEnergy(eq.modelo);
+    const tagEsc=escapeHtml(eq.tag);
     tr.innerHTML=`
-      <td>${eq.modelo}</td>
-      <td>${eq.tag}</td>
-      <td class="serie-status-only" title="Número de série">${eq.serie || '—'}</td>
-      <td class="energia-cell" data-tag="${eq.tag}" data-tipo="${tipo}" style="${tipo?'cursor:pointer;':'color:#bbb;font-size:10px;'}">—</td>
-      <td><input type="text" class="horimetro-input" data-tag="${eq.tag}" placeholder="—" inputmode="numeric"></td>
-      <td><input type="checkbox" class="status-radio" data-status="disponivel" data-tag="${eq.tag}" title="Disponível"></td>
-      <td><input type="checkbox" class="status-radio" data-status="preventiva" data-tag="${eq.tag}" title="Preventiva"></td>
-      <td><input type="checkbox" class="status-radio" data-status="corretiva" data-tag="${eq.tag}" title="Corretiva"></td>
-      <td><input type="checkbox" class="status-radio" data-status="checklist" data-tag="${eq.tag}" title="Checklist"></td>`;
+      <td>${escapeHtml(eq.modelo)}</td>
+      <td>${tagEsc}</td>
+      <td class="serie-status-only" title="Número de série">${escapeHtml(eq.serie || '—')}</td>
+      <td class="energia-cell" data-tag="${tagEsc}" data-tipo="${tipo}" style="${tipo?'cursor:pointer;':'color:#bbb;font-size:10px;'}">—</td>
+      <td><input type="text" class="horimetro-input" data-tag="${tagEsc}" placeholder="—" inputmode="numeric" aria-label="Horímetro de ${tagEsc}"></td>
+      <td><input type="checkbox" class="status-radio" data-status="disponivel" data-tag="${tagEsc}" title="Disponível" aria-label="${tagEsc} disponível"></td>
+      <td><input type="checkbox" class="status-radio" data-status="preventiva" data-tag="${tagEsc}" title="Preventiva" aria-label="${tagEsc} preventiva"></td>
+      <td><input type="checkbox" class="status-radio" data-status="corretiva" data-tag="${tagEsc}" title="Corretiva" aria-label="${tagEsc} corretiva"></td>
+      <td><input type="checkbox" class="status-radio" data-status="checklist" data-tag="${tagEsc}" title="Checklist" aria-label="${tagEsc} checklist"></td>`;
     fragment.appendChild(tr);
   });
   tbody.appendChild(fragment);bindTableEvents();
@@ -1430,7 +1736,9 @@ function bindTableEvents(){
     });
   });
   document.querySelectorAll('.horimetro-input').forEach(inp=>inp.addEventListener('input',function(){this.value=this.value.replace(/[^0-9]/g,'');localStorage.setItem(cacheKey('horimetro_'+this.dataset.tag),this.value);markSaved()}));
-  document.querySelector('#equipamentos-table tbody').addEventListener('click',function(e){
+  const tbodyEl=document.querySelector('#equipamentos-table tbody');
+  if(tbodyEl.dataset.bound)return;tbodyEl.dataset.bound='1';
+  tbodyEl.addEventListener('click',function(e){
     const cell=e.target.closest('td.energia-cell');if(!cell)return;e.stopPropagation();
     if(cell.dataset.tipo==='eletrico')openCargaModal(cell.dataset.tag);else if(cell.dataset.tipo==='combustao')openCombModal(cell.dataset.tag);
   });
@@ -1445,7 +1753,7 @@ function cacheKey(k) { return `${localAtual}_${k}`; }
 function loadFromCache() {
   mantenedorInput.value = localStorage.getItem(cacheKey('mantenedor')) || ''; updateTechLabel();
   let savedData = localStorage.getItem(cacheKey('data'));
-  if (!savedData) { savedData = new Date().toISOString().split('T')[0]; localStorage.setItem(cacheKey('data'), savedData); }
+  if (!savedData) { savedData = hojeISO(); localStorage.setItem(cacheKey('data'), savedData); }
   dataInput.value = savedData;
   const savedObs = localStorage.getItem(cacheKey('observacoes')) || '';
   obsInput.value = savedObs; obsPrint.textContent = savedObs;
@@ -1475,20 +1783,34 @@ function saveCacheField(key, value) {
 /* ══════════════════════════════════════════════
    UI HELPERS
    ══════════════════════════════════════════════ */
+let _toastTimer=null;
 function showToast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2500);
+  clearTimeout(_toastTimer);
+  _toastTimer=setTimeout(() => t.classList.remove('show'), 2800);
 }
 function markSaved() {
   const now = new Date();
   document.getElementById('saveIndicator').textContent = `💾 Salvo às ${now.toTimeString().slice(0,5)}`;
 }
-function toggleFab() {
-  fabOpen = !fabOpen;
+function toggleFab(force) {
+  fabOpen = typeof force==='boolean'?force:!fabOpen;
   document.getElementById('fab-group').classList.toggle('open', fabOpen);
-  document.getElementById('fab-toggle').textContent = fabOpen ? '×' : '＋';
+  const btn=document.getElementById('fab-toggle');
+  btn.textContent = fabOpen ? '×' : '＋';
+  btn.setAttribute('aria-expanded',String(fabOpen));
+  btn.setAttribute('aria-label',fabOpen?'Fechar ações':'Abrir ações');
 }
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  closeCargaModal();closeCombModal();
+  document.getElementById('loc-modal')?.classList.remove('show');
+  if(fabOpen)toggleFab(false);
+});
+document.addEventListener('click',e=>{
+  if(fabOpen&&!e.target.closest('.fab-container'))toggleFab(false);
+});
 
 /* ══════════════════════════════════════════════
    ENERGIA (carga elétrica / combustível)
@@ -1496,7 +1818,7 @@ function toggleFab() {
 function refreshCargaCell(tag) {
   const cell = document.querySelector(`.energia-cell[data-tag="${tag}"]`);
   if (!cell) return;
-  const eq = equipamentos.find(e => e.tag === tag);
+  const eq = eqByTag.get(tag);
   if (!eq || inferEnergy(eq.modelo)!=='eletrico') return;
   const saved  = localStorage.getItem(cacheKey('carga_' + tag)) || 'sem';
   const estado = CARGA_ESTADOS[saved] || CARGA_ESTADOS.sem;
@@ -1505,7 +1827,7 @@ function refreshCargaCell(tag) {
 function refreshCombCell(tag) {
   const cell = document.querySelector(`.energia-cell[data-tag="${tag}"]`);
   if (!cell) return;
-  const eq = equipamentos.find(e => e.tag === tag);
+  const eq = eqByTag.get(tag);
   if (!eq || inferEnergy(eq.modelo)!=='combustao') return;
   const saved  = localStorage.getItem(cacheKey('comb_' + tag)) || 'sem';
   const estado = COMB_ESTADOS[saved] || COMB_ESTADOS.sem;
@@ -1573,8 +1895,8 @@ function applyVisibility(){
 function getVisibleRows(){
   return Array.from(document.querySelectorAll('#equipamentos-table tbody tr')).filter(rowMatchesCurrentFilter);
 }
-function setFilter(f,btn){activeFilter=f;document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));btn.classList.add('active');applyVisibility();}
-document.getElementById('busca').addEventListener('input',function(){searchTerm=this.value;applyVisibility();});
+function setFilter(f,btn){activeFilter=f;document.querySelectorAll('.pill').forEach(p=>{p.classList.remove('active');p.setAttribute('aria-pressed','false');});btn.classList.add('active');btn.setAttribute('aria-pressed','true');applyVisibility();}
+document.getElementById('busca').addEventListener('input',debounce(function(){searchTerm=this.value;applyVisibility();},120));
 
 /* ══════════════════════════════════════════════
    DASHBOARD & CHARTS
@@ -1603,24 +1925,49 @@ function updateDashboard(){
   document.getElementById('kpi-icon').textContent=meta.ok?'✓':'▲';
   document.getElementById('kpi-text-full').textContent=`${meta.ok?'DENTRO DA META':'FORA DA META'} · ${meta.label}% corretiva (${meta.corretivas}/${meta.total})`;
   document.getElementById('kpi-text-short').textContent=`${meta.ok?'✓':'▲'} ${meta.label}%`;
+  const prog=document.getElementById('progresso-preenchimento');
+  if(prog){const marcados=meta.total-counts.alugada;prog.textContent=`${marcados} de ${meta.total} com status`;}
   const kpi=document.getElementById('kpi-paradas');
   kpi.title='Meta de corretivas: até 10% da frota';
   kpi.style.background=meta.ok?'#214c35':'#6b242b';
   kpi.style.borderColor=meta.ok?'#347551':'#9a3a44';
   return counts;
 }
+
+let chartsVisible=!('IntersectionObserver' in window);
+let chartsLoading=null;
+function chartsProntos(){return !!(window.Chart&&window.ChartDataLabels);}
+function ensureCharts(){
+  if(chartsProntos()||chartsLoading||!chartsVisible)return;
+  chartsLoading=loadLibs(['chart','datalabels'])
+    .then(()=>{Chart.defaults.font.family="'IBM Plex Sans','Segoe UI',sans-serif";updateChart();updateModeloChart();updateCorretivaChart();})
+    .catch(()=>showToast('Não foi possível carregar os gráficos. O restante do status segue funcionando.'))
+    .finally(()=>{chartsLoading=null;});
+}
+if('IntersectionObserver' in window){
+  const alvo=document.querySelector('.chart-section');
+  if(alvo){
+    const io=new IntersectionObserver(es=>{
+      if(es.some(e=>e.isIntersecting)){chartsVisible=true;io.disconnect();ensureCharts();}
+    },{rootMargin:'240px'});
+    io.observe(alvo);
+  }else chartsVisible=true;
+}
 function updateChart(){
   const c=updateDashboard(),d=[c.disponivel,c.preventiva,c.corretiva,c.checklist,c.alugada];
+  if(!chartsProntos()){ensureCharts();return;}
   if(myStatusChart){myStatusChart.data.datasets[0].data=d;myStatusChart.update('none');return;}
   myStatusChart=new Chart(document.getElementById('statusChart').getContext('2d'),{type:'bar',data:{labels:['Disponível','Preventiva','Corretiva','Checklist','Alugada'],datasets:[{data:d,backgroundColor:['#a9d7b5','#a9cfea','#e6afb5','#c9cdd2','#e7e9ec'],borderColor:['#5e9b6d','#5b8fb7','#b85f68','#858c94','#a8adb4'],borderWidth:1,borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},datalabels:{anchor:'end',align:'end',offset:3,font:{size:13,weight:'600'},color:'#374151',formatter:v=>v>0?v:''}},scales:{y:{beginAtZero:true,grace:'15%',ticks:{stepSize:1,font:{size:11}}},x:{grid:{display:false},ticks:{font:{size:11}}}}},plugins:[ChartDataLabels]});
 }
 function updateModeloChart(){
+  if(!chartsProntos()){ensureCharts();return;}
   const m={};document.querySelectorAll('#equipamentos-table tbody tr').forEach(tr=>{if(tr.classList.contains('disponivel')){const mod=modelGroupKey(tr.cells[0].textContent.trim());m[mod]=(m[mod]||0)+1}});
   const labels=Object.keys(m).sort(compareModelOrder),data=labels.map(l=>m[l]);
   if(myModeloChart){myModeloChart.data.labels=labels;myModeloChart.data.datasets[0].data=data;myModeloChart.update('none');return;}
   myModeloChart=new Chart(document.getElementById('modeloChart').getContext('2d'),{type:'bar',data:{labels,datasets:[{label:'Disponíveis',data,backgroundColor:'#9fc8aa',borderWidth:0,borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},datalabels:{anchor:'end',align:'end',offset:3,font:{size:12,weight:'600'},formatter:v=>v>0?v:''}},scales:{y:{beginAtZero:true,grace:'15%',ticks:{stepSize:1,font:{size:10}}},x:{ticks:{font:{size:10}}}}},plugins:[ChartDataLabels]});
 }
 function updateCorretivaChart(){
+  if(!chartsProntos()){ensureCharts();return;}
   const m={};document.querySelectorAll('#equipamentos-table tbody tr').forEach(tr=>{if(tr.classList.contains('corretiva')){const mod=modelGroupKey(tr.cells[0].textContent.trim());m[mod]=(m[mod]||0)+1}});
   const labels=Object.keys(m).sort(compareModelOrder),data=labels.map(l=>m[l]);
   if(myCorretivaChart){myCorretivaChart.data.labels=labels;myCorretivaChart.data.datasets[0].data=data;myCorretivaChart.update('none');return;}
@@ -1646,7 +1993,7 @@ mantenedorInput.addEventListener('change', () => saveCacheField('mantenedor', ma
    EXPORTAÇÕES
    ══════════════════════════════════════════════ */
 function limparTudo() {
-  if(fabOpen) toggleFab();
+  if(fabOpen) toggleFab(false);
   const cfg=LOCAIS[localAtual];
   if (confirm(`Iniciar um NOVO status de ${cfg.sigla}?\n\nIsso apaga somente o preenchimento salvo desta filial (status, horímetros, carga/combustível, técnico e observações). O banco Raio-X e a lista de técnicos não são apagados.`)) {
     const prefix = localAtual + '_';
@@ -1659,7 +2006,7 @@ function limparTudo() {
 function gerarResumoTexto() {
   const cfg = LOCAIS[localAtual];
   const mantenedor = mantenedorInput.value || '—';
-  const data = dataInput.value || new Date().toISOString().split('T')[0];
+  const data = dataInput.value || hojeISO();
   const obs  = obsInput.value || '';
   const counts = { disponivel:0, preventiva:0, corretiva:0, checklist:0, alugada:0 };
   const corretivas=[], preventivas=[], checklist=[];
@@ -1684,7 +2031,7 @@ function gerarResumoTexto() {
 }
 
 function enviarWhatsApp() {
-  if(fabOpen) toggleFab();
+  if(fabOpen) toggleFab(false);
   window.open(`https://wa.me/?text=${encodeURIComponent(gerarResumoTexto())}`, '_blank');
 }
 
@@ -1696,7 +2043,7 @@ function enviarWhatsApp() {
    no documento são alteradas. O restante do status atual é preservado.
    ══════════════════════════════════════════════ */
 function abrirImportacaoPDF(){
-  if(fabOpen) toggleFab();
+  if(fabOpen) toggleFab(false);
   const inp=document.getElementById('pdf-import-input');
   if(!inp)return;
   inp.value='';
@@ -1770,7 +2117,8 @@ function pdfImportEnergia(v){
 }
 
 async function lerStatusPDF(file){
-  if(!window.pdfjsLib)throw new Error('Leitor de PDF não carregou. Recarregue a página e tente novamente.');
+  await loadLib('pdfjs');
+  if(!window.pdfjsLib)throw new Error('Leitor de PDF não carregou. Verifique a conexão e tente novamente.');
   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
   const data=new Uint8Array(await file.arrayBuffer());
@@ -1939,7 +2287,7 @@ async function aplicarStatusImportado(parsed){
     }
 
     // Carga / combustível.
-    const eq=equipamentos.find(e=>e.tag===tag);
+    const eq=eqByTag.get(tag);
     const tipo=inferEnergy(eq?.modelo||m.modelo||'');
     if(tipo==='eletrico'){
       const val=['pronta','baixa','carregando'].includes(m.energia)?m.energia:'sem';
@@ -1984,11 +2332,13 @@ async function aplicarStatusImportado(parsed){
   return {aplicadas,porSerie,naoEncontradas};
 }
 
-async function importarStatusPDF(event){
-  const input=event?.target;
-  const file=input?.files?.[0];
+async function processarArquivoPDF(file){
   if(!file)return;
-
+  const ehPDF=file.type==='application/pdf'||/\.pdf$/i.test(file.name||'');
+  if(!ehPDF){showToast('Isso não parece um PDF. Envie o PDF gerado pelo Status Diário.');return;}
+  if(file.size>25*1024*1024){showToast('PDF muito grande (acima de 25 MB). Envie o PDF puro do Status Diário.');return;}
+  const btn=document.getElementById('import-pdf-btn');
+  if(btn)btn.setAttribute('aria-busy','true');
   showToast('Lendo PDF…');
   try{
     const parsed=await lerStatusPDF(file);
@@ -2014,22 +2364,42 @@ async function importarStatusPDF(event){
     let final='PDF importado · '+result.aplicadas+' máquina'+(result.aplicadas===1?'':'s');
     if(result.naoEncontradas.length)final+=' · '+result.naoEncontradas.length+' não encontrada'+(result.naoEncontradas.length===1?'':'s');
     showToast(final);
-
-    if(result.naoEncontradas.length){
-      console.warn('TPEs do PDF não encontrados na filial atual:',result.naoEncontradas);
-    }
+    if(result.naoEncontradas.length)console.warn('TPEs do PDF não encontrados na filial atual:',result.naoEncontradas);
   }catch(err){
     console.error('Importar PDF:',err);
-    alert('Não foi possível importar este PDF.\n\n'+(err?.message||String(err)));
-    showToast('Falha ao importar PDF');
+    showToast('Não foi possível importar: '+(err?.message||String(err)));
   }finally{
-    if(input)input.value='';
+    if(btn)btn.removeAttribute('aria-busy');
   }
 }
+async function importarStatusPDF(event){
+  const input=event?.target;
+  try{await processarArquivoPDF(input?.files?.[0]);}
+  finally{if(input)input.value='';}
+}
+/* Arrastar o PDF para qualquer ponto da tela (PC) ou colar com Ctrl+V */
+(function(){
+  const overlay=document.getElementById('drop-overlay');
+  let profundidade=0;
+  const temArquivo=e=>Array.from(e.dataTransfer?.types||[]).includes('Files');
+  window.addEventListener('dragenter',e=>{if(!temArquivo(e))return;e.preventDefault();profundidade++;overlay?.classList.add('show');});
+  window.addEventListener('dragover',e=>{if(temArquivo(e))e.preventDefault();});
+  window.addEventListener('dragleave',e=>{if(!temArquivo(e))return;profundidade=Math.max(0,profundidade-1);if(!profundidade)overlay?.classList.remove('show');});
+  window.addEventListener('drop',e=>{
+    if(!temArquivo(e))return;
+    e.preventDefault();profundidade=0;overlay?.classList.remove('show');
+    processarArquivoPDF(e.dataTransfer.files?.[0]);
+  });
+  window.addEventListener('paste',e=>{
+    const file=Array.from(e.clipboardData?.files||[]).find(f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name||''));
+    if(file)processarArquivoPDF(file);
+  });
+})();
 
-
-function gerarExcel() {
-  if(fabOpen) toggleFab();
+async function gerarExcel() {
+  if(fabOpen) toggleFab(false);
+  showToast('Gerando Excel…');
+  try{await loadLib('xlsx');}catch(err){showToast(err.message);return;}
   const cfg = LOCAIS[localAtual];
   const wb = XLSX.utils.book_new();
   let ws_data = [
@@ -2055,7 +2425,7 @@ function gerarExcel() {
   const ws=XLSX.utils.aoa_to_sheet(ws_data);
   ws['!cols']=[{wch:12},{wch:11},{wch:16},{wch:14},{wch:10},{wch:11},{wch:11},{wch:11},{wch:11}];
   XLSX.utils.book_append_sheet(wb,ws,"Status Diário");
-  XLSX.writeFile(wb,`Status_${cfg.sigla}_${(dataInput.value||new Date().toISOString().split('T')[0]).replace(/-/g,'')}.xlsx`);
+  XLSX.writeFile(wb,`Status_${cfg.sigla}_${(dataInput.value||hojeISO()).replace(/-/g,'')}.xlsx`);
   showToast("Excel gerado!");
 }
 
@@ -2180,11 +2550,12 @@ function drawVectorHorizontalChart(doc,title,labels,values,x,y,w,h,fill=[95,147,
   labels.forEach((lab,i)=>{const v=values[i]||0,cy=top+i*rowH+rowH/2;doc.setTextColor(67,73,82);doc.setFont('helvetica','normal');doc.setFontSize(n>11?5.8:6.4);doc.text(String(lab),left-3,cy+1.7,{align:'right'});doc.setFillColor(233,236,239);doc.roundedRect(left,cy-1.8,plotW,3.6,1.4,1.4,'F');if(v>0){const bw=Math.max(2.3,plotW*(v/max));doc.setFillColor(...fill);doc.roundedRect(left,cy-1.8,bw,3.6,1.4,1.4,'F');doc.setTextColor(41,46,52);doc.setFont('helvetica','bold');doc.setFontSize(6.5);doc.text(String(v),Math.min(right+1,left+bw+2.2),cy+1.6);}});
 }
 async function gerarPDF() {
-  if(fabOpen) toggleFab();
+  if(fabOpen) toggleFab(false);
   const snapshot=createPdfSnapshot();
   if(!snapshot.total){showToast('Nenhum equipamento visível para gerar PDF');return;}
   showToast(snapshot.filtered?`Gerando PDF filtrado · ${snapshot.total} equipamento(s)…`:'Gerando PDF textual…');
   try{
+    await loadLibs(['jspdf','autotable']);
     const {jsPDF}=window.jspdf;
     const cfg=LOCAIS[localAtual];
     const counts=snapshot.counts;
@@ -2325,7 +2696,7 @@ async function gerarPDF() {
     const corr=snapshot.charts.corretiva;drawVectorHorizontalChart(doc,'Corretivas por modelo',corr.labels,corr.values,11,188,188,77,[184,78,89]);
     drawPdfFooter(doc,cfg,'Status Diário · Indicadores');
 
-    const name=`Status_${cfg.sigla}_${(dataInput.value||new Date().toISOString().split('T')[0]).replace(/-/g,'')}.pdf`;
+    const name=`Status_${cfg.sigla}_${(dataInput.value||hojeISO()).replace(/-/g,'')}.pdf`;
     doc.save(name);showToast(snapshot.filtered?`PDF filtrado gerado · ${snapshot.total} equipamento(s)`:'PDF textual gerado!');
   }catch(err){console.error(err);showToast('Erro ao gerar PDF');}
 }
@@ -2354,16 +2725,8 @@ async function gerarPDF() {
   document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
 })();
 
-if('serviceWorker' in navigator){
-  const sw = `
-    const C='genie-status-v1.2.0';
-    self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll([self.location.pathname])).then(()=>self.skipWaiting())));
-    self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-    self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>r))));
-  `;
-  navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'application/javascript'})),{scope:'./'})
-    .catch(e=>console.warn('SW:',e));
-}
+/* Sem service worker: o registro via Blob URL não é aceito pelos navegadores.
+   O cache de dados segue no localStorage (frota, técnicos e preenchimento). */
 </script>
 </body>
 </html>
