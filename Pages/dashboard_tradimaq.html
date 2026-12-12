@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  TRADIMAQ · DASHBOARD GERAL V4.6.1 GESTÃO (Corretivas + Agenda + Treinamentos + Reformas) · base V3.1 Executivo AMOLED
+  TRADIMAQ · DASHBOARD GERAL V4.6.2 GESTÃO (Corretivas + Agenda + Treinamentos + Reformas) · base V3.1 Executivo AMOLED
   Revisão visual e de apresentação (todas as funções da V2 preservadas):
   - Design system executivo: IBM Plex Sans/Mono, grafite/marinho + laranja Tradimaq #f47720,
     cores semânticas só para status, hierarquia e tamanhos mínimos legíveis.
@@ -11,6 +11,10 @@
   - Impressão/PDF executivo (Ctrl+P), acessibilidade (foco, aria, reduced-motion)
     e responsivo para notebook e celular.
   - IDs, handlers, parsing, chaves localStorage, histórico JSON e exportações intactos.
+  V4.6.2: conferência com o sistema recolhível — todas as seções
+  nascem minimizadas (cabeçalho enxuto: título curto + contador +
+  TPEs), botão Mostrar/Minimizar igual ao dos Conferidos OK;
+  detalhe completo ao expandir.
   V4.6.1: barra "Fontes do dia" fixa no topo ao rolar (sticky logo
   abaixo da topbar, que também gruda) + seções da aba Materiais
   nascendo expandidas; recolhimento inicial só na aba OS.
@@ -57,7 +61,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard Geral V4.6.1 Gestão — Tradimaq</title>
+<title>Dashboard Geral V4.6.2 Gestão — Tradimaq</title>
 <link rel="icon" href="https://gaberoviva-cloud.github.io/Data/5202113.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1882,6 +1886,16 @@ select.g-cell{background:var(--surface2);border-color:var(--border);cursor:point
 .g-conf-kpi.ok{border-color:rgba(34,197,94,.5);color:var(--ok)}
 .g-conf-sec{font:800 11px 'IBM Plex Sans',sans-serif;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:14px 0 6px}
 .g-conf-sec small{text-transform:none;letter-spacing:0;font-weight:600}
+/* V4.6.2 · seções da conferência recolhíveis, padrão minimizado */
+.g-conf-sec-btn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:8px 11px;margin:8px 0 6px;cursor:pointer;color:var(--text);font:inherit}
+.g-conf-sec-btn:hover{border-color:var(--border2)}
+.g-conf-sec-btn .tit{font:800 11.5px 'IBM Plex Sans',sans-serif;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.g-conf-sec-btn.bad .tit{color:#f87171}
+.g-conf-sec-btn.warn .tit{color:var(--warn)}
+.g-conf-sec-btn.ok .tit{color:var(--ok)}
+.g-conf-sec-btn .count{font:700 11px 'IBM Plex Mono',monospace;border:1px solid var(--border2);border-radius:12px;padding:1px 8px;color:var(--text)}
+.g-conf-sec-btn .resumo{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:11.5px}
+.g-conf-sec-btn .toggle{margin-left:auto;white-space:nowrap;color:var(--muted);font-size:11.5px;font-weight:700}
 .g-conf-item{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap;border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:6px;background:color-mix(in srgb,var(--surface2) 55%,transparent)}
 .g-conf-lado{flex:1;min-width:230px;font-size:12.5px;line-height:1.45}
 .g-conf-lado small{display:block;color:var(--muted);font-size:11px;margin-top:1px}
@@ -2247,7 +2261,7 @@ textarea.g-auto{resize:none;overflow:hidden;line-height:1.45}
     <div class="side-sec">Ferramentas</div>
     <a class="side-link" href="https://gaberoviva-cloud.github.io/Pages/central_preventivas_tradimaq.html" target="_blank" rel="noopener noreferrer" title="Abrir a Central de Preventivas em nova aba"><span class="side-ico">🗂️</span><span class="side-lbl">Preventivas</span><span class="side-ext">↗</span></a>
     <a class="side-link" href="https://gaberoviva-cloud.github.io/Pages/Gerenciador_PDF.html" target="_blank" rel="noopener noreferrer" title="Abrir o Gerenciador de PDFs (Documentos) em nova aba"><span class="side-ico">📄</span><span class="side-lbl">Documentos</span><span class="side-ext">↗</span></a>
-    <div class="side-foot">V4.6 Gestão<br>Preventivas e Documentos abrem em nova aba, sem perder o dashboard.</div>
+    <div class="side-foot">V4.6.2 Gestão<br>Preventivas e Documentos abrem em nova aba, sem perder o dashboard.</div>
     <button class="side-toggle" id="side-toggle-btn" onclick="sideToggle()" title="Recolher/expandir o menu" aria-label="Recolher ou expandir o menu lateral"><span class="side-ico" id="side-toggle-ico">⟨</span><span class="side-lbl">Recolher menu</span></button>
   </aside>
   <div id="side-backdrop" onclick="sideFecharGaveta()" aria-hidden="true"></div>
@@ -8492,7 +8506,8 @@ const G_FS_DB='tradimaq_gestao_fs', G_FS_STORE='handles';
 let _gLinks={};        /* chave -> {handle,name,lastSavedAt,hash,needsPerm} */
 let _gBackup=null;     /* V4.5 backup automático {handle,name,lastAt,fp,needsPerm,erro} */
 let _gXlsmOk={};       /* chave -> true após confirmar perda da macro nesta sessão */
-let _gConfEscopo='filial', _gConfOkAberto=false, _gConfCache=null;
+let _gConfEscopo='filial', _gConfCache=null;
+let _gConfAberto={}; /* V4.6.2: seções da conferência nascem minimizadas; abrir é só na sessão, recarregar volta ao padrão */
 
 function gFsSupported(){return typeof window!=='undefined'&&'showOpenFilePicker' in window;}
 function gLinkKey(tipo){
@@ -9526,7 +9541,8 @@ function gConferir(corrByLugar,sysList,escopoLugares){
   return res;
 }
 function gConfSetEscopo(v){_gConfEscopo=v;gRenderConf();}
-function gConfToggleOk(){_gConfOkAberto=!_gConfOkAberto;gRenderConf();}
+function gConfToggleSec(sec){_gConfAberto[sec]=!_gConfAberto[sec];gRenderConf();}
+function gConfToggleOk(){gConfToggleSec('ok');}
 function gConfGo(id){
   _gCorrBusca='';_gCorrStatus='';
   const busca=document.getElementById('g-corr-busca');if(busca)busca.value='';
@@ -9608,43 +9624,50 @@ function gRenderConf(){
   const quando=meta&&meta.loadedAt?new Date(meta.loadedAt).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):null;
   const fonte='<div class="g-conf-fonte">Sistema: <b>'+gEsc(meta?meta.name:'planilha de OS')+'</b>'+(quando?' · carregada em '+quando:'')+' · '+sys.length+' máquinas paradas no total. Se a planilha for antiga, atualize antes de decidir.</div>';
   const kpis='<div class="g-conf-kpis">'+
-    '<span class="g-conf-kpi bad">⚠ Na planilha, não consta parada <b>'+res.soPlanilha.length+'</b></span>'+
+    '<span class="g-conf-kpi bad">⚠ Só na corretiva <b>'+res.soPlanilha.length+'</b></span>'+
     '<span class="g-conf-kpi bad">⚠ Parada sem corretiva <b>'+res.soSistema.length+'</b></span>'+
-    '<span class="g-conf-kpi warn">≠ Divergências <b>'+res.divergentes.length+'</b></span>'+
+    '<span class="g-conf-kpi warn">≠ Com divergência <b>'+res.divergentes.length+'</b></span>'+
     '<span class="g-conf-kpi warn">⧉ Duplicidades <b>'+res.duplicados.length+'</b></span>'+
     '<span class="g-conf-kpi ok">✓ Conferidos OK <b>'+res.ok.length+'</b></span></div>';
   const item=(inner,acoes)=>'<div class="g-conf-item">'+inner+(acoes?'<div class="g-conf-acoes">'+acoes+'</div>':'')+'</div>';
   const btnVer=c=>c?'<button class="g-btn" onclick="gConfGo(\''+c.row.id+'\')">Ver na tabela</button>':'';
   let html=cab+fonte+kpis;
-  if(res.soPlanilha.length){
-    html+='<div class="g-conf-sec">Na corretiva, mas NÃO consta parada no sistema <small>(liberada no sistema e continua na planilha? OS não aberta?)</small></div>'+
-      res.soPlanilha.map(x=>item(gConfLadoPlanilha(x.corr)+gConfLadoSistema(null),btnVer(x.corr))).join('');
-  }
-  if(res.soSistema.length){
-    html+='<div class="g-conf-sec">Parada no sistema, mas SEM corretiva cadastrada <small>(faltando na planilha)</small></div>'+
-      res.soSistema.map((x,i)=>item(gConfLadoPlanilha(null)+gConfLadoSistema(x.sys),
-        '<button class="g-btn primary" onclick="gConfAddIdx('+i+')">＋ Adicionar às corretivas</button>')).join('');
-  }
-  if(res.divergentes.length){
-    html+='<div class="g-conf-sec">Nos dois, mas com divergência</div>'+
-      res.divergentes.map(x=>item(gConfLadoPlanilha(x.corr)+gConfLadoSistema(x.sys)+
-        '<div class="g-conf-motivo">≠ '+x.motivos.map(gEsc).join(' · ')+'</div>',btnVer(x.corr))).join('');
-  }
-  if(res.duplicados.length){
-    html+='<div class="g-conf-sec">Duplicidades</div>'+
-      res.duplicados.map(x=>item(
-        (x.corr&&x.corr.length?x.corr.map(gConfLadoPlanilha).join(''):gConfLadoPlanilha(null))+
-        (x.sys&&x.sys.length?x.sys.map(gConfLadoSistema).join(''):gConfLadoSistema(null))+
-        '<div class="g-conf-motivo">⧉ '+gEsc(x.motivo)+'</div>',
-        x.corr&&x.corr.length?btnVer(x.corr[0]):'')).join('');
-  }
+  /* V4.6.2: seção recolhível, padrão minimizado — cabeçalho enxuto
+     (título curto + contador + TPEs), detalhe só ao expandir.
+     Seção vazia não aparece. */
+  const resumoTpes=lista=>{
+    const tpes=[...new Set(lista.map(x=>'TPE-'+x.tpe))];
+    return tpes.slice(0,6).join(', ')+(tpes.length>6?' +'+(tpes.length-6):'');
+  };
+  const secao=(sec,cls,titulo,lista,corpo)=>{
+    if(!lista.length)return '';
+    const aberto=!!_gConfAberto[sec];
+    const acao=sec==='ok'?'gConfToggleOk()':'gConfToggleSec(\''+sec+'\')';
+    return '<button type="button" class="g-conf-sec-btn '+cls+'" onclick="'+acao+'" aria-expanded="'+aberto+'">'+
+      '<span class="tit">'+titulo+'</span><span class="count">'+lista.length+'</span>'+
+      '<span class="resumo">'+gEsc(resumoTpes(lista))+'</span>'+
+      '<span class="toggle">'+(aberto?'▾ Minimizar':'▸ Mostrar')+'</span></button>'+
+      (aberto?corpo:'');
+  };
+  html+=secao('soCorretiva','bad','⚠ Só na corretiva',res.soPlanilha,
+    res.soPlanilha.map(x=>item(gConfLadoPlanilha(x.corr)+gConfLadoSistema(null),btnVer(x.corr))).join(''));
+  html+=secao('semCorretiva','bad','⚠ Parada sem corretiva',res.soSistema,
+    res.soSistema.map((x,i)=>item(gConfLadoPlanilha(null)+gConfLadoSistema(x.sys),
+      '<button class="g-btn primary" onclick="gConfAddIdx('+i+')">＋ Adicionar às corretivas</button>')).join(''));
+  html+=secao('divergencia','warn','≠ Com divergência',res.divergentes,
+    res.divergentes.map(x=>item(gConfLadoPlanilha(x.corr)+gConfLadoSistema(x.sys)+
+      '<div class="g-conf-motivo">≠ '+x.motivos.map(gEsc).join(' · ')+'</div>',btnVer(x.corr))).join(''));
+  html+=secao('duplicidades','warn','⧉ Duplicidades',res.duplicados,
+    res.duplicados.map(x=>item(
+      (x.corr&&x.corr.length?x.corr.map(gConfLadoPlanilha).join(''):gConfLadoPlanilha(null))+
+      (x.sys&&x.sys.length?x.sys.map(gConfLadoSistema).join(''):gConfLadoSistema(null))+
+      '<div class="g-conf-motivo">⧉ '+gEsc(x.motivo)+'</div>',
+      x.corr&&x.corr.length?btnVer(x.corr[0]):'')).join(''));
   if(!res.soPlanilha.length&&!res.soSistema.length&&!res.divergentes.length&&!res.duplicados.length){
-    html+='<div class="g-conf-vazio ok">✓ Nenhuma divergência em '+gEsc(escopo.join(', '))+': planilha e sistema batem.</div>';
+    html+='<div class="g-conf-vazio ok">✓ Nenhuma divergência em '+gEsc(escopo.join(', '))+'.</div>';
   }
-  if(res.ok.length){
-    html+='<button class="g-btn" style="margin-top:8px" onclick="gConfToggleOk()">'+(_gConfOkAberto?'▾ Ocultar':'▸ Ver')+' conferidos OK ('+res.ok.length+')</button>';
-    if(_gConfOkAberto)html+=res.ok.map(x=>item(gConfLadoPlanilha(x.corr)+gConfLadoSistema(x.sys),btnVer(x.corr))).join('');
-  }
+  html+=secao('ok','ok','✓ Conferidos OK',res.ok,
+    res.ok.map(x=>item(gConfLadoPlanilha(x.corr)+gConfLadoSistema(x.sys),btnVer(x.corr))).join(''));
   el.innerHTML=html;
 }
 
