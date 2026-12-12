@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  TRADIMAQ · DASHBOARD GERAL V4.6.2 GESTÃO (Corretivas + Agenda + Treinamentos + Reformas) · base V3.1 Executivo AMOLED
+  TRADIMAQ · DASHBOARD GERAL V4.6.3 GESTÃO (Corretivas + Agenda + Treinamentos + Reformas) · base V3.1 Executivo AMOLED
   Revisão visual e de apresentação (todas as funções da V2 preservadas):
   - Design system executivo: IBM Plex Sans/Mono, grafite/marinho + laranja Tradimaq #f47720,
     cores semânticas só para status, hierarquia e tamanhos mínimos legíveis.
@@ -11,6 +11,9 @@
   - Impressão/PDF executivo (Ctrl+P), acessibilidade (foco, aria, reduced-motion)
     e responsivo para notebook e celular.
   - IDs, handlers, parsing, chaves localStorage, histórico JSON e exportações intactos.
+  V4.6.3: Agenda com coluna do dia dobrada (118→236px) e altura
+  padrão de 3 linhas por célula (sem barra interna; cresce só na
+  edição); planilha da agenda acompanha (dia 19→38, linha p/ 3 linhas).
   V4.6.2: conferência com o sistema recolhível — todas as seções
   nascem minimizadas (cabeçalho enxuto: título curto + contador +
   TPEs), botão Mostrar/Minimizar igual ao dos Conferidos OK;
@@ -61,7 +64,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard Geral V4.6.2 Gestão — Tradimaq</title>
+<title>Dashboard Geral V4.6.3 Gestão — Tradimaq</title>
 <link rel="icon" href="https://gaberoviva-cloud.github.io/Data/5202113.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1836,18 +1839,24 @@ select.g-cell{background:var(--surface2);border-color:var(--border);cursor:point
 .g-rowacts{display:flex;gap:4px;padding-top:2px}
 .g-empty{padding:38px 20px;text-align:center;color:var(--muted);font-size:13px;line-height:1.7}
 .g-empty b{color:var(--text)}
-/* Agenda */
-.g-agenda{min-width:1900px}
-.g-agenda th{cursor:default;text-align:center;padding:6px 2px;min-width:118px}
-.g-agenda th.g-th-tech{left:0;z-index:5;min-width:168px;text-align:left;padding-left:10px}
-.g-agenda td.g-tech{position:sticky;left:0;z-index:2;background:var(--surface2);min-width:168px;max-width:168px;vertical-align:middle;padding:8px}
-.g-agenda th.g-fds{background:rgba(244,119,32,.10)}
+/* Agenda — V4.6.3: coluna do dia com o dobro da largura (118→236px)
+   e altura padrão de 3 linhas por célula de atividade */
+.g-agenda{width:max-content;min-width:100%;table-layout:fixed}
+.g-agenda th{cursor:default;text-align:center;padding:6px 2px;width:236px;min-width:236px;max-width:236px}
+.g-agenda th.g-th-tech{left:0;z-index:6;background:var(--surface2);width:168px;min-width:168px;max-width:168px;text-align:left;padding-left:10px}
+.g-agenda td.g-tech{position:sticky;left:0;z-index:2;background:var(--surface2);width:168px;min-width:168px;max-width:168px;vertical-align:middle;padding:8px}
+.g-agenda td:not(.g-tech){width:236px;min-width:236px;max-width:236px;height:67px;padding:4px 5px}
+.g-agenda th.g-fds{background:#2a1c10}
 .g-agenda td.g-fds{background:rgba(244,119,32,.035)}
-.g-agenda th.g-hoje{background:rgba(244,119,32,.28);color:#fff}
+.g-agenda th.g-hoje{background:#5a3418;color:#fff}
 .g-agenda td.g-hoje{box-shadow:inset 0 0 0 1px var(--brand)}
 .g-agenda .g-dia-num{font:800 14px 'IBM Plex Mono',monospace;color:var(--text)}
 .g-agenda .g-dia-sem{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
-.g-ag-cell{width:100%;min-height:44px;background:transparent;border:1px solid transparent;border-radius:6px;color:var(--text);font:500 11px/1.35 'IBM Plex Sans',sans-serif;padding:5px 6px;outline:none;resize:vertical}
+/* 3 linhas de 11px/1.35 = 44,55px + padding vertical 10px + borda 2px ≈ 57px.
+   Sem resize nem barra interna: texto maior que 3 linhas cresce só
+   durante a edição (foco) e volta ao padrão ao sair — grade alinhada. */
+.g-ag-cell{display:block;width:100%;height:57px;min-height:57px;background:transparent;border:1px solid transparent;border-radius:6px;color:var(--text);font:500 11px/1.35 'IBM Plex Sans',sans-serif;padding:5px 6px;outline:none;resize:none;overflow:hidden;overflow-wrap:break-word;word-break:normal;scrollbar-width:none}
+.g-ag-cell::-webkit-scrollbar{display:none}
 .g-ag-cell:hover{border-color:var(--border)}
 .g-ag-cell:focus{border-color:var(--brand);background:var(--surface2)}
 .g-ag-cell.g-ferias{color:#7dd3fc;font-weight:700}
@@ -2261,7 +2270,7 @@ textarea.g-auto{resize:none;overflow:hidden;line-height:1.45}
     <div class="side-sec">Ferramentas</div>
     <a class="side-link" href="https://gaberoviva-cloud.github.io/Pages/central_preventivas_tradimaq.html" target="_blank" rel="noopener noreferrer" title="Abrir a Central de Preventivas em nova aba"><span class="side-ico">🗂️</span><span class="side-lbl">Preventivas</span><span class="side-ext">↗</span></a>
     <a class="side-link" href="https://gaberoviva-cloud.github.io/Pages/Gerenciador_PDF.html" target="_blank" rel="noopener noreferrer" title="Abrir o Gerenciador de PDFs (Documentos) em nova aba"><span class="side-ico">📄</span><span class="side-lbl">Documentos</span><span class="side-ext">↗</span></a>
-    <div class="side-foot">V4.6.2 Gestão<br>Preventivas e Documentos abrem em nova aba, sem perder o dashboard.</div>
+    <div class="side-foot">V4.6.3 Gestão<br>Preventivas e Documentos abrem em nova aba, sem perder o dashboard.</div>
     <button class="side-toggle" id="side-toggle-btn" onclick="sideToggle()" title="Recolher/expandir o menu" aria-label="Recolher ou expandir o menu lateral"><span class="side-ico" id="side-toggle-ico">⟨</span><span class="side-lbl">Recolher menu</span></button>
   </aside>
   <div id="side-backdrop" onclick="sideFecharGaveta()" aria-hidden="true"></div>
@@ -7496,7 +7505,19 @@ function gAgendaEdit(el){
   const k=el.dataset.ti+'|'+el.dataset.linha+'|'+el.dataset.dia;
   if(el.value)m.cells[k]=el.value; else delete m.cells[k];
   el.className='g-ag-cell'+gAgendaCellCls(el.value);
+  gAgendaGrow(el);
   gSave();
+}
+/* Altura padrão = 3 linhas (57px no CSS). Texto maior cresce só
+   enquanto a célula está em edição; ao sair, volta ao padrão. */
+function gAgendaGrow(el){
+  if(document.activeElement!==el)return;
+  el.style.height='57px';
+  el.style.height=Math.max(57,el.scrollHeight+2)+'px';
+}
+function gAgendaBlur(el){
+  el.style.height='';
+  el.scrollTop=0;
 }
 function gAgendaCellCls(v){
   const s=gNorm(v);
@@ -7531,7 +7552,7 @@ function gRenderAgenda(){
       for(let d=1;d<=dias;d++){
         const dt=new Date(ano,mes-1,d),fds=dt.getDay()===0||dt.getDay()===6;
         const v=m.cells[ti+'|'+linha+'|'+d]||'';
-        rows+='<td class="'+(fds?'g-fds ':'')+(ehMesAtual&&hoje.getDate()===d?'g-hoje':'')+'"><textarea class="g-ag-cell'+gAgendaCellCls(v)+'" rows="2" data-ti="'+ti+'" data-linha="'+linha+'" data-dia="'+d+'" oninput="gAgendaEdit(this)">'+gEsc(v)+'</textarea></td>';
+        rows+='<td class="'+(fds?'g-fds ':'')+(ehMesAtual&&hoje.getDate()===d?'g-hoje':'')+'"><textarea class="g-ag-cell'+gAgendaCellCls(v)+'" rows="3" data-ti="'+ti+'" data-linha="'+linha+'" data-dia="'+d+'" oninput="gAgendaEdit(this)" onfocus="gAgendaGrow(this)" onblur="gAgendaBlur(this)">'+gEsc(v)+'</textarea></td>';
       }
       rows+='</tr>';
     }
@@ -7541,7 +7562,7 @@ function gRenderAgenda(){
   wrap.scrollLeft=scrollL;wrap.scrollTop=scrollT;
   if(ehMesAtual&&!scrollL){
     const th=wrap.querySelector('th.g-hoje');
-    if(th)wrap.scrollLeft=Math.max(0,th.offsetLeft-220);
+    if(th)wrap.scrollLeft=Math.max(0,th.offsetLeft-176); /* 168 da coluna do técnico + respiro */
   }
 }
 
@@ -8423,7 +8444,8 @@ function gBuildAgendaWorkbook(lugar,ano){
     });
     const ws=XLSX.utils.aoa_to_sheet(aoa);
     ws['!merges']=merges;
-    ws['!cols']=[{wch:24}].concat(Array.from({length:dias},()=>({wch:20})));
+    ws['!cols']=[{wch:24}].concat(Array.from({length:dias},()=>({wch:40}))); /* dia dobrado: 20→40 */
+    ws['!rows']=aoa.map((_,i)=>({hpt:i<3?undefined:((i-3)%4===1||(i-3)%4===3?8:54)})); /* atividade: 3 linhas */
     gFormatarDatas(ws,Array.from({length:dias},(_,i)=>i+1));
     XLSX.utils.book_append_sheet(wb,ws,G_MESES[mes-1]);
   }
@@ -9289,7 +9311,8 @@ async function gBuildAgendaFormatado(lugar,ano){
       views:[{state:'frozen',xSplit:1,ySplit:3,showGridLines:false}],
       properties:{tabColor:{argb:'FF'+G_XL.azulTecnico}}
     });
-    ws.columns=[{width:26}].concat(Array.from({length:dias},()=>({width:19})));
+    /* V4.6.3: coluna do dia dobrada (19→38), como na tela */
+    ws.columns=[{width:26}].concat(Array.from({length:dias},()=>({width:38})));
     /* faixa de acento */
     ws.getRow(1).height=7;
     for(let c=1;c<=dias+1;c++)ws.getCell(1,c).fill=gXlFill(G_XL.laranja);
@@ -9328,7 +9351,7 @@ async function gBuildAgendaFormatado(lugar,ano){
       cTec.border=gXlBorda();
       for(let k=0;k<4;k++){
         const linha=inicio+k;
-        ws.getRow(linha).height=(k===1||k===3)?8:46;
+        ws.getRow(linha).height=(k===1||k===3)?8:54; /* 54pt ≈ 3 linhas de texto (fonte 11) com respiro */
         for(let d=1;d<=dias;d++){
           const dt=new Date(ano,mes-1,d),fds=dt.getDay()===0||dt.getDay()===6;
           const cell=ws.getCell(linha,d+1);
