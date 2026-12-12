@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  TRADIMAQ · DASHBOARD GERAL V4.6 GESTÃO (Corretivas + Agenda + Treinamentos + Reformas) · base V3.1 Executivo AMOLED
+  TRADIMAQ · DASHBOARD GERAL V4.6.1 GESTÃO (Corretivas + Agenda + Treinamentos + Reformas) · base V3.1 Executivo AMOLED
   Revisão visual e de apresentação (todas as funções da V2 preservadas):
   - Design system executivo: IBM Plex Sans/Mono, grafite/marinho + laranja Tradimaq #f47720,
     cores semânticas só para status, hierarquia e tamanhos mínimos legíveis.
@@ -11,6 +11,9 @@
   - Impressão/PDF executivo (Ctrl+P), acessibilidade (foco, aria, reduced-motion)
     e responsivo para notebook e celular.
   - IDs, handlers, parsing, chaves localStorage, histórico JSON e exportações intactos.
+  V4.6.1: barra "Fontes do dia" fixa no topo ao rolar (sticky logo
+  abaixo da topbar, que também gruda) + seções da aba Materiais
+  nascendo expandidas; recolhimento inicial só na aba OS.
   V4.6: Tendência de verdade — projeção tracejada dos próximos
   3/6 meses (faixa provável, método explicado na tela) sobre as
   séries mensais reais: paradas/OS/>45d/RMs dos snapshots e custo
@@ -54,7 +57,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard Geral V4.6 Gestão — Tradimaq</title>
+<title>Dashboard Geral V4.6.1 Gestão — Tradimaq</title>
 <link rel="icon" href="https://gaberoviva-cloud.github.io/Data/5202113.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2082,6 +2085,32 @@ textarea.g-auto{resize:none;overflow:hidden;line-height:1.45}
 .proj-table td:first-child{font-family:'IBM Plex Sans',sans-serif;font-weight:650}
 .proj-table tr.proj-total td{font-weight:800;color:var(--brand);border-top:2px solid rgba(244,119,32,.4);border-bottom:none}
 .proj-empty{padding:26px 10px;text-align:center;color:var(--muted);font-size:12.5px;line-height:1.7}
+
+/* ══ V4.6.1 · barra "Fontes do dia" FIXA ao rolar ══
+   Topbar e live-bar são itens do grid (áreas top/live); um sticky
+   preso à própria linha do grid não acompanha a rolagem. Por isso
+   as duas passam a ocupar a altura toda do grid (grid-row até o
+   fim) com align-self:start: grudam no topo — a live-bar logo
+   abaixo da topbar, cuja altura real vai para --topbar-h via JS
+   (ResizeObserver), pois ela varia com a largura da tela.
+   z-index: acima do conteúdo e das tabelas (th sticky z<=5),
+   abaixo do menu (60), da gaveta/backdrop no celular (1100/1200),
+   dos modais (9500) e da apresentação (9000). Fundo opaco AMOLED
+   para nada vazar por trás. Impressão: continuam ocultas como hoje. */
+#dash-screen{--topbar-h:58px;--livebar-h:0px}
+/* linhas das barras com altura explícita (medida via JS): como as
+   barras ocupam a altura toda do grid, sem isso as linhas delas
+   colapsariam e o conteúdo nasceria embaixo das barras fixas */
+#dash-screen.on{grid-template-rows:var(--topbar-h) var(--livebar-h) minmax(0,1fr)}
+#dash-screen .top-bar{grid-row:1/-1;position:sticky;top:0;align-self:start;z-index:55}
+#dash-screen .live-bar{grid-row:2/-1;position:sticky;top:var(--topbar-h);align-self:start;z-index:54;
+  background:#050505;box-shadow:0 10px 18px -12px rgba(0,0,0,.85)}
+[data-theme="light"] #dash-screen .live-bar{background:var(--surface2)}
+/* âncoras (ex.: "Ver na tabela"/alertas) não nascem embaixo das barras fixas */
+#dash-screen .dash-body [id]{scroll-margin-top:calc(var(--topbar-h) + 46px)}
+@media print{
+  #dash-screen .top-bar,#dash-screen .live-bar{position:static}
+}
 </style>
 <!-- Fallback vazio: o histórico oficial é carregado do JSON em nuvem -->
 </head>
@@ -3872,6 +3901,7 @@ function launchDash(){
   if(_custoLoaded){ renderCustos(_custoData); window._custoDataGlobal=_custoData; }
   if(_matLoaded){
     renderMat(_matData);
+    expandirSecoesMateriais(); /* Materiais sempre aberto ao carregar os dados */
     document.getElementById('leadtime-section').style.display='block';
   } else {
     document.getElementById('leadtime-section').style.display='none';
@@ -5617,6 +5647,18 @@ function _collapseManagerBody(id){
   const body=document.getElementById(id);if(!body)return;body.classList.add('collapsed');
   const lab=body.previousElementSibling;const arr=lab?.querySelector('span[id$="-arr"]');if(arr)arr.textContent='▼';
 }
+function _expandManagerBody(id){
+  const body=document.getElementById(id);if(!body)return;body.classList.remove('collapsed');
+  const lab=body.previousElementSibling;const arr=lab?.querySelector('span[id$="-arr"]');if(arr)arr.textContent='▲';
+}
+/* V4.6.1: Materiais nasce EXPANDIDO direto (pedido dele); o
+   recolhimento inicial fica só na aba OS, onde tem coisa demais.
+   Chamado na montagem e a cada carregamento de dados, então o
+   padrão aberto prevalece ao (re)carregar; o clique manual para
+   recolher/expandir continua funcionando nas duas abas. */
+function expandirSecoesMateriais(){
+  ['mat-pend-body','bx-body','tipo-body'].forEach(_expandManagerBody);
+}
 function setupManagerialViews(){
   // OS
   const os=document.getElementById('tab-os');
@@ -5662,7 +5704,9 @@ function setupManagerialViews(){
     _wrapManagerRange(tend,histStart,null,'historico');
     _makeManagerNav(tend,[{key:'evolucao',label:'Evolução'},{key:'confiabilidade',label:'Confiabilidade'},{key:'historico',label:'Histórico JSON'}],'Tendência · leitura temporal e confiabilidade');
   }
-  ['dup-body','os45-body','orc-body','enc-body','zero-body','mat-pend-body','bx-body','tipo-body'].forEach(_collapseManagerBody);
+  /* OS recolhe ao nascer (muita informação); Materiais abre direto */
+  ['dup-body','os45-body','orc-body','enc-body','zero-body'].forEach(_collapseManagerBody);
+  expandirSecoesMateriais();
   Object.entries(_managerState).forEach(([id,key])=>managerSwitch(id,key));
 }
 function openManagerTarget(tabName,view,targetId,expandBodyId){
@@ -5730,13 +5774,33 @@ function sideFecharGaveta(){
 let _sideResizeTimer=null;
 window.addEventListener('resize',()=>{
   clearTimeout(_sideResizeTimer);
-  _sideResizeTimer=setTimeout(sideAplicar,120);
+  _sideResizeTimer=setTimeout(()=>{sideAplicar();medirTopbar();},120);
 });
+/* V4.6.1: altura real da topbar -> --topbar-h, para a barra
+   "Fontes do dia" (sticky) grudar logo abaixo dela em qualquer
+   largura (a topbar quebra em duas linhas em tela estreita).
+   ResizeObserver cobre entrar no dashboard, girar/redimensionar
+   e fonte carregando depois. */
+function medirTopbar(){
+  const dash=document.getElementById('dash-screen');
+  const tb=dash?.querySelector('.top-bar');
+  if(!dash||!tb)return;
+  const h=tb.offsetHeight;
+  if(h>0)dash.style.setProperty('--topbar-h',h+'px');
+  const lb=document.getElementById('live-bar');
+  if(lb)dash.style.setProperty('--livebar-h',(lb.offsetHeight||0)+'px');
+}
 document.addEventListener('DOMContentLoaded',()=>{
   document.querySelectorAll('.side-nav .tab-btn,.side-nav .side-link').forEach(b=>{
     if(b.title&&!b.getAttribute('aria-label'))b.setAttribute('aria-label',b.title);
   });
   sideAplicar();
+  medirTopbar();
+  const tb=document.querySelector('#dash-screen .top-bar');
+  if(tb&&'ResizeObserver' in window){
+    const ro=new ResizeObserver(medirTopbar);ro.observe(tb);
+    const lb=document.getElementById('live-bar');if(lb)ro.observe(lb);
+  }
 });
 
 function toggleTheme(){
@@ -5784,6 +5848,7 @@ function toggleDetail(btn){
 function updateLiveBar(osData, matData){
   const lb=document.getElementById('live-bar');
   lb.style.display='flex';
+  if(typeof medirTopbar==='function')medirTopbar(); /* reserva a linha da barra fixa no grid */
   if(osData){
     const d=osData.dados;
     const tOS=Object.values(d).reduce((a,f)=>a+f.total_os,0);
