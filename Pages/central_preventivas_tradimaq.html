@@ -273,7 +273,7 @@ tbody tr:hover td{background:rgba(255,255,255,.02)}
 .var-up{color:#f87171;font-weight:700}.var-down{color:#5ee58a;font-weight:700}
 
 /* ═══ PREPARAR IMPRESSÃO DOS PLANOS ═══ */
-.prev-print-top{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.prev-print-top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
 .prev-print-top .group{min-width:0}.prev-print-top input{width:100%;padding:10px 12px;font-size:14px}
 .prev-paste{display:flex;gap:8px;align-items:stretch;margin-bottom:10px}
 .prev-paste textarea{flex:1;min-height:44px;resize:vertical;font-family:"JetBrains Mono",monospace;font-size:12px}
@@ -583,9 +583,10 @@ tbody tr:hover td{background:rgba(255,255,255,.02)}
   <div class="modal" style="width:min(1020px,100%)" role="dialog" aria-modal="true" aria-label="Preparar impressão dos planos">
     <div class="modal-head"><h2>Preparar impressão dos planos</h2><button class="close" onclick="fecharPrepararImpressao()" aria-label="Fechar">×</button></div>
     <div class="modal-body">
-      <div class="note" style="margin-bottom:12px">Cada plano tem sua <strong>OS própria no sistema</strong> — informe o número na linha do equipamento. O <strong>técnico responsável</strong> vale para o lote inteiro, fica salvo e já vem preenchido na próxima vez. No PDF, o nº da OS e o técnico saem no cabeçalho de cada plano e o nome vai junto à assinatura.</div>
+      <div class="note" style="margin-bottom:12px">Cada plano tem sua <strong>OS própria no sistema</strong> — informe o número na linha do equipamento. O <strong>técnico responsável</strong> e o <strong>supervisor responsável</strong> valem para o lote inteiro, ficam salvos e já vêm preenchidos na próxima vez. No PDF, o nº da OS e o técnico saem no cabeçalho de cada plano e os nomes vão junto às assinaturas. Se deixar o supervisor em branco, o PDF sai com linha para preencher à mão.</div>
       <div class="prev-print-top">
         <div class="group"><label for="prevTecnico">Técnico responsável (vale para todos)</label><input id="prevTecnico" type="text" autocomplete="name" placeholder="Nome do técnico" oninput="prevSalvarTecnico()"></div>
+        <div class="group"><label for="prevSupervisor">Supervisor responsável (vale para todos)</label><input id="prevSupervisor" type="text" autocomplete="name" placeholder="Seu nome (supervisor)" oninput="prevSalvarSupervisor()"></div>
         <div class="group"><label for="prevBusca">Buscar na lista</label><input id="prevBusca" type="text" placeholder="TPE, modelo ou filial..." oninput="prevFiltrarLista()"></div>
       </div>
       <div class="group" style="margin-bottom:6px"><label for="prevColarOS">Colar várias OS de uma vez (uma por linha, na ordem da lista)</label></div>
@@ -1471,7 +1472,7 @@ function exportarHTMLAtualizado(){
   const ep=byId("editorOverlay");if(ep)ep.classList.add("hidden");const pp=byId("pdfTpeOverlay");if(pp)pp.classList.add("hidden");
 
   // Normalizar filtros e telas para evitar salvar o estado visual da sessão.
-  ["buscaProg","matBusca","plBusca","edBusca","tpeLookup","cronBusca","pdfTpeBusca","prevBusca","prevColarOS","prevTecnico"].forEach(id=>{const el=byId(id);if(el)el.value="";});
+  ["buscaProg","matBusca","plBusca","edBusca","tpeLookup","cronBusca","pdfTpeBusca","prevBusca","prevColarOS","prevTecnico","prevSupervisor"].forEach(id=>{const el=byId(id);if(el)el.value="";});
   const dh=byId("data-historico");if(dh)dh.textContent="[]";
   const sm=byId("auditSourceMain");if(sm)sm.textContent="Nenhum CUBO carregado";
   const ss=byId("auditSourceSub");if(ss)ss.textContent="Importe um CUBO para iniciar uma conferência temporária.";
@@ -1724,7 +1725,7 @@ function imprimirPlano(){
 
 
 /* ═══ PREPARAR IMPRESSÃO: técnico salvo + OS única por plano + PDF em lote ═══ */
-const PREV_TECNICO_KEY="prev_tecnico_responsavel";
+const PREV_TECNICO_KEY="prev_tecnico_responsavel"; const PREV_SUPERVISOR_KEY="prev_supervisor_responsavel";
 let PREV_LINHAS=[];
 const PREV_OS_MEMORIA={};
 function prevChaveLinha(l){return `${l.frota}|${l.tipo}|${l.ano}|${l.m}`;}
@@ -1755,6 +1756,13 @@ function prevSalvarTecnico(){
 function prevTecnicoSalvo(){
   try{return localStorage.getItem(PREV_TECNICO_KEY)||"";}catch(e){return "";}
 }
+function prevSalvarSupervisor(){
+  const el=document.getElementById("prevSupervisor");
+  try{localStorage.setItem(PREV_SUPERVISOR_KEY,el?el.value.trim():"");}catch(e){}
+}
+function prevSupervisorSalvo(){
+  try{return localStorage.getItem(PREV_SUPERVISOR_KEY)||"";}catch(e){return "";}
+}
 function abrirPrepararImpressao(origem){
   let eventos=Array.isArray(origem)&&origem.length?origem:null;
   if(!eventos){
@@ -1769,6 +1777,8 @@ function abrirPrepararImpressao(origem){
   });
   const tec=document.getElementById("prevTecnico");
   if(tec&&!tec.value)tec.value=prevTecnicoSalvo();
+  const sup=document.getElementById("prevSupervisor");
+  if(sup&&!sup.value)sup.value=prevSupervisorSalvo();
   const busca=document.getElementById("prevBusca");if(busca)busca.value="";
   prevRenderLista();
   document.getElementById("prepararImpressaoOverlay").classList.remove("hidden");
@@ -1845,20 +1855,21 @@ async function confirmarImpressaoPlanos(todos){
   const linhas=todos?PREV_LINHAS.slice():PREV_LINHAS.filter(l=>l.sel);
   if(!linhas.length){alert("Selecione pelo menos um plano para imprimir.");return;}
   const tecnico=(document.getElementById("prevTecnico")?.value||"").trim();
-  prevSalvarTecnico();
+  const supervisor=(document.getElementById("prevSupervisor")?.value||"").trim();
+  prevSalvarTecnico();prevSalvarSupervisor();
   const v=prevValidarLinhas(linhas.map(l=>({...l,sel:true}))),avisos=[];
   if(!tecnico)avisos.push("o técnico responsável está em branco");
   if(v.brancas)avisos.push(`${v.brancas} plano(s) sem nº de OS`);
   if(v.duplicadas.length)avisos.push(`OS duplicada (${v.duplicadas.join(", ")}) — cada OS deve ser única por plano`);
   if(avisos.length&&!confirm(`Atenção: ${avisos.join("; ")}.\n\nGerar o PDF mesmo assim?`))return;
-  const ok=await gerarPdfPlanos(linhas,tecnico);
+  const ok=await gerarPdfPlanos(linhas,tecnico,supervisor);
   if(ok)fecharPrepararImpressao();
 }
 function prevPdfSection(doc,y,titulo,header){
   if(y>262){doc.addPage();header();y=42;}
   return pdfSection(doc,y,titulo);
 }
-function prevDesenharPlano(doc,logo,l,tecnico,primeiraPagina){
+function prevDesenharPlano(doc,logo,l,tecnico,primeiraPagina,supervisor){
   const e=EQUIPAMENTOS.find(x=>x.frota===l.frota)||l,tipo=String(l.tipo);
   const items=itensPlano(e,tipo),mats=items.filter(x=>x.tipo==="material"),acts=items.filter(x=>x.tipo==="atividade"&&!String(x.descricao).toUpperCase().startsWith("REVISÃO"));
   if(!primeiraPagina)doc.addPage();
@@ -1867,25 +1878,26 @@ function prevDesenharPlano(doc,logo,l,tecnico,primeiraPagina){
     ["Nº OS no sistema",l.os||"—"],["Técnico responsável",tecnico||"—"],
     ["Frota",l.frota],["Série",e.serie||l.serie||"—"],
     ["Filial",l.filial||"—"],["Ano equipamento",String(e.anoAquisicao||"—")],
-    ["Plano vinculado",e.plano||"—"],["Base mestre",e.baseAno?baseTexto(e):"—"],
-    ["Referência",`${MF[l.m-1]} ${l.ano}`],["Regra",isAWP(e)?"250 / 250 / 250 / 1000":"250 / 500 / 250 / 1000-2000"]
+    ["Plano vinculado",e.plano||"—"],["Regra",isAWP(e)?"250 / 250 / 250 / 1000":"250 / 500 / 250 / 1000-2000"],
+    ["Data de realização","____ / ____ / ________"],["Horímetro na realização","____________________ h"]
   ]);
   y=pdfCards(doc,y+6,[["Revisão",tipo+"h"],["Materiais",mats.length],["Atividades",acts.length],["Nº OS",l.os||"—"]]);
   y=prevPdfSection(doc,y,"Materiais previstos",header);
   doc.autoTable(pdfTableBase(doc,{startY:y,head:[["Qtd.","Código","Descrição do material","Categoria"]],body:mats.length?mats.map(x=>[fmtQtd(x.qtd),x.codigo,x.descricao,materialCategoria(x.descricao)]):[["—","—","Sem materiais cadastrados","—"]],columnStyles:{0:{cellWidth:16,halign:"right",fontStyle:"bold"},1:{cellWidth:38,font:"courier",fontSize:6.8},2:{cellWidth:"auto"},3:{cellWidth:31}},didDrawPage:header}));
   y=doc.lastAutoTable.finalY+8;y=prevPdfSection(doc,y,"Escopo da manutenção",header);
-  doc.autoTable(pdfTableBase(doc,{startY:y,head:[["#","Código","Atividade / verificação"]],body:acts.length?acts.map((x,i)=>[String(i+1),x.codigo,x.descricao]):[["—","—","Sem atividades cadastradas"]],columnStyles:{0:{cellWidth:11,halign:"center",fontStyle:"bold"},1:{cellWidth:38,font:"courier",fontSize:6.8},2:{cellWidth:"auto"}},didDrawPage:header}));
-  y=doc.lastAutoTable.finalY+8;if(y>232){doc.addPage();header();y=42;}y=pdfSection(doc,y,"Registro e validação");
+  doc.autoTable(pdfTableBase(doc,{startY:y,head:[["#","Código","Atividade / verificação","Realização"]],body:acts.length?acts.map((x,i)=>[String(i+1),x.codigo,x.descricao,"[  ] Sim    [  ] Não"]):[["—","—","Sem atividades cadastradas","—"]],columnStyles:{0:{cellWidth:11,halign:"center",fontStyle:"bold"},1:{cellWidth:38,font:"courier",fontSize:6.8},2:{cellWidth:"auto"},3:{cellWidth:30,halign:"center",fontSize:7.5}},didDrawPage:header}));
+  y=doc.lastAutoTable.finalY+8;if(y>228){doc.addPage();header();y=42;}y=pdfSection(doc,y,"Registro e validação");
   doc.setFont("helvetica","normal");doc.setFontSize(7.8);doc.setTextColor(95,105,115);
-  const note="Plano emitido a partir da base-mestre 1000/2000 da frota e do plano de manutenção vinculado ao modelo/configuração. As datas futuras são projeções trimestrais automáticas e a execução deve considerar a condição real do equipamento e o apontamento técnico.";
+  const note="Marque a realização de cada atividade no escopo acima. A execução deve considerar a condição real do equipamento e o apontamento técnico.";
   doc.text(doc.splitTextToSize(note,182),14,y+2);
-  const sy=y+26;doc.setDrawColor(125);
-  if(tecnico){doc.setFont("helvetica","bold");doc.setFontSize(8.5);doc.setTextColor(35,39,43);doc.text(tecnico.toUpperCase(),51,sy-2,{align:"center"});}
+  const sy=y+28;doc.setDrawColor(125);doc.setLineWidth(.25);
   doc.line(14,sy,88,sy);doc.line(108,sy,196,sy);
   doc.setFont("helvetica","normal");doc.setFontSize(7.3);doc.setTextColor(95,105,115);
-  doc.text("Técnico responsável",51,sy+5,{align:"center"});doc.text("Validação / aprovação",152,sy+5,{align:"center"});
+  if(tecnico){doc.text(tecnico,51,sy+5,{align:"center"});}else{doc.setDrawColor(190);doc.line(24,sy+5,78,sy+5);doc.setDrawColor(125);}
+  if(supervisor){doc.text(supervisor,152,sy+5,{align:"center"});}else{doc.setDrawColor(190);doc.line(118,sy+5,186,sy+5);doc.setDrawColor(125);}
+  doc.text("Técnico responsável",51,sy+10,{align:"center"});doc.text("Supervisor responsável",152,sy+10,{align:"center"});
 }
-async function gerarPdfPlanos(linhas,tecnico){
+async function gerarPdfPlanos(linhas,tecnico,supervisor){
   if(!linhas.length)return false;
   if(!verificarPdf())return false;
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"}),logo=await obterLogoBase64();
@@ -1897,7 +1909,7 @@ async function gerarPdfPlanos(linhas,tecnico){
     const body=linhas.map((l,i)=>[String(i+1),l.frota,`${l.modelo}${l.submodelo?" · "+l.submodelo:""}`,l.filial||"—",l.tipo+"h",`${MA[l.m-1]}/${String(l.ano).slice(-2)}`,l.os||"—"]);
     doc.autoTable(pdfTableBase(doc,{startY:y,head:[["#","Equipamento","Modelo","Filial","Revisão","Mês previsto","Nº OS no sistema"]],body,columnStyles:{0:{cellWidth:10,halign:"center"},1:{cellWidth:22,font:"courier",fontSize:7},2:{cellWidth:"auto"},3:{cellWidth:34},4:{cellWidth:18,halign:"center",fontStyle:"bold"},5:{cellWidth:22,halign:"center"},6:{cellWidth:32,font:"courier",fontStyle:"bold"}},didDrawPage:header}));
   }
-  linhas.forEach((l,i)=>prevDesenharPlano(doc,logo,l,tecnico,linhas.length===1&&i===0));
+  linhas.forEach((l,i)=>prevDesenharPlano(doc,logo,l,tecnico,linhas.length===1&&i===0,supervisor));
   rodapePdf(doc);
   const nome=linhas.length===1?`plano_preventiva_${linhas[0].frota}_${linhas[0].tipo}h.pdf`:`planos_preventivas_${hoje}.pdf`;
   doc.save(nome);
