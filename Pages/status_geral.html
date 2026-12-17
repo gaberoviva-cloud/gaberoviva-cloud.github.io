@@ -1,8 +1,13 @@
 <!DOCTYPE html>
 <!--
   TRADIMAQ · STATUS DIÁRIO
-  APP_VERSION: 1.4.2
-  APP_UPDATED: 2026-12-12
+  APP_VERSION: 1.4.3
+  APP_UPDATED: 2026-12-17
+
+  CHANGELOG 1.4.3
+  - Correção da busca: o debounce perdia o valor digitado (this), então
+    filtrar por TPE/modelo/série não funcionava. Busca agora aceita
+    com ou sem hífen/espaço (3571, TPE-3571, TPE3571, Z45).
 
   CHANGELOG 1.4.2
   - Cabeçalho mobile mais enxuto: título menor, logo e chips compactos,
@@ -1388,7 +1393,7 @@
 
   <div class="page-footer">
     <strong id="footer-total">Total: — equipamentos</strong> &nbsp;·&nbsp;
-    <span id="footer-loc" style="font-size:10px;">TRADIMAQ — Status Diário</span> &nbsp;·&nbsp; <span id="app-version" style="font-size:9px;opacity:.72;">v1.4.2</span>
+    <span id="footer-loc" style="font-size:10px;">TRADIMAQ — Status Diário</span> &nbsp;·&nbsp; <span id="app-version" style="font-size:9px;opacity:.72;">v1.4.3</span>
   </div>
 
 </div><!-- /main-container -->
@@ -1445,7 +1450,7 @@ const DB_URL   = 'https://gaberoviva-cloud.github.io/Data/raiox-frota.json';
 const TECH_URL = 'https://gaberoviva-cloud.github.io/Data/tecnicos.json';
 const DB_CACHE = 'tradimaq_raiox_frota_status_cache_v1';
 const TECH_CACHE = 'tradimaq_tecnicos_status_cache_v1';
-const APP_VERSION = '1.4.2';
+const APP_VERSION = '1.4.3';
 const APP_UPDATED = '2026-12-12';
 
 const LOCAIS = {
@@ -1879,9 +1884,10 @@ window.addEventListener('click', e => {
 /* ══════════════════════════════════════════════
    FILTROS E BUSCA
    ══════════════════════════════════════════════ */
+function compactSearch(v){return normalizeText(v).replace(/[^a-z0-9]/g,'');}
 function rowMatchesCurrentFilter(tr){
-  const term=normalizeText(searchTerm);
-  const matchSearch=!term||tr.dataset.modelo.includes(term)||tr.dataset.tag.includes(term)||tr.dataset.serie.includes(term);
+  const term=compactSearch(searchTerm);
+  const matchSearch=!term||compactSearch(tr.dataset.modelo).includes(term)||compactSearch(tr.dataset.tag).includes(term)||compactSearch(tr.dataset.serie).includes(term);
   const semMarcacao=!tr.classList.contains('disponivel')&&!tr.classList.contains('preventiva')&&!tr.classList.contains('corretiva')&&!tr.classList.contains('checklist');
   const matchFilter=activeFilter==='all'||(activeFilter==='alugada'?semMarcacao:tr.classList.contains(activeFilter));
   const matchModel=activeModel==='all'||tr.dataset.grupo===activeModel;
@@ -1896,7 +1902,10 @@ function getVisibleRows(){
   return Array.from(document.querySelectorAll('#equipamentos-table tbody tr')).filter(rowMatchesCurrentFilter);
 }
 function setFilter(f,btn){activeFilter=f;document.querySelectorAll('.pill').forEach(p=>{p.classList.remove('active');p.setAttribute('aria-pressed','false');});btn.classList.add('active');btn.setAttribute('aria-pressed','true');applyVisibility();}
-document.getElementById('busca').addEventListener('input',debounce(function(){searchTerm=this.value;applyVisibility();},120));
+const buscaInput=document.getElementById('busca');
+const aplicarBusca=debounce(function(valor){searchTerm=valor;applyVisibility();},120);
+buscaInput.addEventListener('input',function(){aplicarBusca(this.value);});
+buscaInput.addEventListener('search',function(){searchTerm=this.value;applyVisibility();});
 
 /* ══════════════════════════════════════════════
    DASHBOARD & CHARTS
