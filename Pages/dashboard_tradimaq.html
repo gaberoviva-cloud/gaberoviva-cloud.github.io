@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  TRADIMAQ · DASHBOARD GERAL V4.6.9 GESTÃO (Corretivas + Agenda + Treinamentos + Reformas) · base V3.1 Executivo AMOLED
+  TRADIMAQ · DASHBOARD GERAL V4.6.10 GESTÃO (Corretivas + Agenda + Treinamentos + Reformas) · base V3.1 Executivo AMOLED
   Revisão visual e de apresentação (todas as funções da V2 preservadas):
   - Design system executivo: IBM Plex Sans/Mono, grafite/marinho + laranja Tradimaq #f47720,
     cores semânticas só para status, hierarquia e tamanhos mínimos legíveis.
@@ -11,6 +11,20 @@
   - Impressão/PDF executivo (Ctrl+P), acessibilidade (foco, aria, reduced-motion)
     e responsivo para notebook e celular.
   - IDs, handlers, parsing, chaves localStorage, histórico JSON e exportações intactos.
+  V4.6.10: Agenda — texto bem no meio da célula, nos dois
+  eixos (horizontal + vertical, respiro simétrico medido sem
+  padding; recentra ao renderizar, ao redimensionar e quando a
+  fonte carrega; preferência nova nasce ligada) e funcionários
+  sempre à mostra sem encolher: coluna do técnico congelada à
+  esquerda em largura cheia fixa (176px, canto congelado nos
+  dois eixos) ao rolar os dias, nome inteiro quebrando em até
+  2 linhas (não corta), linhas em altura cheia. Bug da última
+  linha corrigido: na leitura da planilha, o último técnico
+  perdia a 2ª atividade (a linha de respiro final some da
+  grade lida e a conta lia a linha errada) — agora usa o passo
+  dos demais blocos; autosave adiado descarrega ao sair da
+  célula, esconder/fechar a aba. Função, chaves de dado, JSON
+  e formato da planilha intactos.
   V4.6.9: Agenda com opção de centralizar o texto na célula
   (horizontal + vertical de verdade — a conta antiga usava
   scrollHeight com altura fixa e o texto ficava colado no topo;
@@ -101,7 +115,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard Geral V4.6.9 Gestão — Tradimaq</title>
+<title>Dashboard Geral V4.6.10 Gestão — Tradimaq</title>
 <link rel="icon" href="https://gaberoviva-cloud.github.io/Data/5202113.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2345,6 +2359,33 @@ textarea.g-auto{resize:none;overflow:hidden;line-height:1.45}
 #g-ag-wrap .g-ag-cell{text-align:center}
 #g-ag-wrap.g-ag-left .g-ag-cell{text-align:left}
 #g-ag-center-btn[aria-pressed="true"]{background:rgba(244,119,32,.16);border-color:var(--brand);color:var(--brand2)}
+
+/* ══ V4.6.10 · Agenda: meio da célula + funcionários sempre à mostra ══
+   Correção de uso 23/12: centralizado é bem no meio, nos dois
+   eixos; e a Agenda sempre mostra os funcionários sem encolher
+   em nada. Coluna do técnico congelada à esquerda em largura
+   cheia fixa (176px = min = max, colgroup trava a grade) ao
+   rolar os dias; canto (Técnico · filial · mês) congelado nos
+   dois eixos; nome inteiro em até 2 linhas, centralizado, sem
+   cortar; linhas de atividade em altura cheia (58px), sem
+   encolher. O respiro vertical simétrico quem aplica é o JS
+   (gAgendaCenter); aqui fica o horizontal. Dado/salvamento/
+   planilha intactos. */
+#g-ag-wrap{scroll-padding-left:176px}
+.g-agenda col.g-col-tech{width:176px}
+.g-agenda col.g-col-dia{width:184px}
+.g-agenda th.g-th-tech,.g-agenda td.g-tech{width:176px;min-width:176px;max-width:176px}
+.g-agenda th.g-th-tech{position:sticky;left:0;top:0;z-index:9;background:var(--surface2);text-align:center;padding-left:8px;padding-right:8px;box-shadow:8px 0 10px -8px rgba(0,0,0,.55)}
+.g-agenda td.g-tech{position:sticky;left:0;z-index:8;background:var(--surface2);vertical-align:middle;text-align:center;box-shadow:8px 0 10px -8px rgba(0,0,0,.45)}
+[data-theme="light"] .g-agenda th.g-th-tech{background:var(--surface3)}
+[data-theme="light"] .g-agenda td.g-tech{background:var(--surface2)}
+.g-agenda tbody tr{height:58px}
+.g-agenda td:not(.g-tech){height:58px;min-height:58px;vertical-align:middle}
+#g-ag-wrap .g-ag-cell{text-align:center}
+#g-ag-wrap.g-ag-left .g-ag-cell{text-align:left}
+.g-tech-name{display:block;text-align:center;line-height:1.25;resize:none;overflow:hidden;overflow-wrap:break-word;word-break:normal;white-space:normal;min-height:34px}
+.g-tech-acts{justify-content:center}
+@media print{.g-agenda td.g-tech{position:static}}
 </style>
 <!-- Fallback vazio: o histórico oficial é carregado do JSON em nuvem -->
 </head>
@@ -2481,7 +2522,7 @@ textarea.g-auto{resize:none;overflow:hidden;line-height:1.45}
     <div class="side-sec">Ferramentas</div>
     <a class="side-link" href="https://gaberoviva-cloud.github.io/Pages/central_preventivas_tradimaq.html" target="_blank" rel="noopener noreferrer" title="Abrir a Central de Preventivas em nova aba"><span class="side-ico">🗂️</span><span class="side-lbl">Preventivas</span><span class="side-ext">↗</span></a>
     <a class="side-link" href="https://gaberoviva-cloud.github.io/Pages/Gerenciador_PDF.html" target="_blank" rel="noopener noreferrer" title="Abrir o Gerenciador de PDFs (Documentos) em nova aba"><span class="side-ico">📄</span><span class="side-lbl">Documentos</span><span class="side-ext">↗</span></a>
-    <div class="side-foot">V4.6.9 Gestão<br>Preventivas e Documentos abrem em nova aba, sem perder o dashboard.</div>
+    <div class="side-foot">V4.6.10 Gestão<br>Preventivas e Documentos abrem em nova aba, sem perder o dashboard.</div>
     <button class="side-toggle" id="side-toggle-btn" onclick="sideToggle()" title="Recolher/expandir o menu" aria-label="Recolher ou expandir o menu lateral"><span class="side-ico" id="side-toggle-ico">⟨</span><span class="side-lbl">Recolher menu</span></button>
   </aside>
   <div id="side-backdrop" onclick="sideFecharGaveta()" aria-hidden="true"></div>
@@ -3234,7 +3275,7 @@ textarea.g-auto{resize:none;overflow:hidden;line-height:1.45}
         <select class="g-sel g-ano-sel" onchange="gSetAno(this.value)" aria-label="Ano ativo"></select>
         <button class="g-btn" onclick="gAgendaNav(1)" title="Próximo mês">▶</button>
         <button class="g-btn" onclick="gAgendaHoje()" title="Voltar para o mês atual e rolar até hoje">Hoje</button>
-        <button class="g-btn" id="g-ag-center-btn" onclick="gAgendaToggleCenter()" aria-pressed="true" title="Texto no meio da célula (horizontal e vertical) — bom p/ print no grupo. Clique p/ voltar à esquerda">⇔ Centralizar texto</button>
+        <button class="g-btn" id="g-ag-center-btn" onclick="gAgendaToggleCenter()" aria-pressed="true" title="Texto bem no meio da célula, horizontal e vertical — bom p/ print no grupo. Clique p/ voltar à esquerda/topo">⇔ Centralizar texto</button>
         <span class="g-ano-badge g-ano-badge-txt" title="O JSON exportado é o arquivo/backup deste ano">JSON · —</span>
         <div class="g-sep"></div>
         <button class="g-btn primary" onclick="gAgendaAddTech()">＋ Técnico</button>
@@ -7328,7 +7369,7 @@ const G_MESES=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV'
 const G_MESES_NOME=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const G_SEMANA=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
 const G_SEMANA_CURTA=['dom','seg','ter','qua','qui','sex','sáb'];
-let _g=null, _gSaveTimer=null, _gCorrBusca='', _gCorrStatus='', _gSort={campo:'n',dir:1};
+let _g=null, _gSaveTimer=null, _gSavePendente=false, _gCorrBusca='', _gCorrStatus='', _gSort={campo:'n',dir:1};
 
 function gDefault(){
   const hoje=new Date();
@@ -7431,15 +7472,23 @@ function gAutoGrow(el){if(!el)return;el.style.height='auto';el.style.height=Math
 function gAutoGrowAll(scope){(scope||document).querySelectorAll('textarea.g-auto').forEach(gAutoGrow);}
 function gSave(imediato){
   const gravar=()=>{
-    try{localStorage.setItem(G_KEY,JSON.stringify(_g));}catch(e){gToast('⚠ Não consegui salvar no navegador (espaço cheio?). Exporte o JSON do ano.');return;}
+    _gSavePendente=false;
+    try{localStorage.setItem(G_KEY,JSON.stringify(_g));}catch(e){_gSavePendente=true;gToast('⚠ Não consegui salvar no navegador (espaço cheio?). Exporte o JSON do ano.');return;}
     const h=new Date().toLocaleTimeString('pt-BR');
     document.querySelectorAll('.g-saved-txt').forEach(el=>el.textContent='Salvo automaticamente às '+h);
     if(typeof gLinkRefreshAll==='function')gLinkRefreshAll();
     if(typeof gRenderConf==='function'){try{gRenderConf();}catch(e){}}
   };
   if(imediato){clearTimeout(_gSaveTimer);gravar();}
-  else{clearTimeout(_gSaveTimer);_gSaveTimer=setTimeout(gravar,350);}
+  else{_gSavePendente=true;clearTimeout(_gSaveTimer);_gSaveTimer=setTimeout(gravar,350);}
 }
+/* Última edição não se perde: o autosave adiado (350ms) descarrega
+   ao esconder/fechar a aba — sem isso, preencher a última linha e
+   fechar/recarregar rápido apagava o que acabou de digitar. */
+function gSaveFlush(){if(_gSavePendente&&_g)gSave(true);}
+window.addEventListener('pagehide',gSaveFlush);
+window.addEventListener('beforeunload',gSaveFlush);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')gSaveFlush();});
 function gEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function gUid(){return 'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function gToast(msg){
@@ -7790,7 +7839,7 @@ function gAgendaEdit(el){
    enquanto a célula está em edição; ao sair, volta ao padrão. */
 function gAgendaGrow(el){
   if(document.activeElement!==el){gAgendaCenter(el);return;}
-  el.style.paddingTop='4px';
+  el.style.paddingTop='4px';el.style.paddingBottom='4px';
   el.style.height='50px';
   el.style.height=Math.max(50,el.scrollHeight+2)+'px';
   gAgendaCenter(el);
@@ -7799,14 +7848,20 @@ function gAgendaBlur(el){
   el.style.height='';
   el.scrollTop=0;
   gAgendaCenter(el);
+  gSaveFlush(); /* última linha preenchida persiste ao sair da célula */
   if(!_gAgFill){const td=el.closest('td');if(td)td.classList.remove('g-ag-selected');}
 }
-/* V4.6.9 · opção de centralizar o texto da Agenda (print no
-   grupo): nasce ligado; preferência em chave própria, sem tocar
-   no dado salvo. Vertical de verdade: mede o conteúdo com a
-   altura zerada (scrollHeight com altura fixa nunca é menor que
-   a caixa — era por isso que o texto ficava colado no topo). */
-const G_AG_CENTER_KEY='tradimaq_agenda_center';
+/* V4.6.10 · centralizar o texto da Agenda bem no meio da
+   célula, nos dois eixos (print no grupo): horizontal no CSS
+   (text-align), vertical aqui com respiro SIMÉTRICO — mede só
+   o texto (padding zerado + altura zerada, scrollHeight vira a
+   altura pura das linhas) e reparte o que sobra da caixa por
+   igual em cima e embaixo. Preferência em chave nova p/ nascer
+   ligado mesmo se a V4.6.9 ficou desligada; dado salvo intacto.
+   Recentra ao renderizar (rAF, depois do layout), quando a
+   fonte carrega e ao redimensionar a janela. */
+const G_AG_CENTER_KEY='tradimaq_agenda_center_v4610';
+let _gAgCenterFontHook=false,_gAgCenterResizeTimer=null;
 function gAgendaCenterOn(){
   try{return localStorage.getItem(G_AG_CENTER_KEY)!=='0';}catch(e){return true;}
 }
@@ -7816,25 +7871,41 @@ function gAgendaApplyCenter(){
   if(wrap)wrap.classList.toggle('g-ag-left',!on);
   const btn=document.getElementById('g-ag-center-btn');
   if(btn)btn.setAttribute('aria-pressed',on?'true':'false');
-  if(wrap)wrap.querySelectorAll('textarea.g-ag-cell').forEach(gAgendaCenter);
+  if(!wrap)return;
+  const recentrar=()=>wrap.querySelectorAll('textarea.g-ag-cell').forEach(gAgendaCenter);
+  recentrar();
+  /* depois do layout (e da fonte, que muda a quebra de linha) */
+  requestAnimationFrame(recentrar);
+  if(!_gAgCenterFontHook&&document.fonts&&document.fonts.ready){
+    _gAgCenterFontHook=true;
+    document.fonts.ready.then(()=>gAgendaApplyCenter());
+  }
 }
+window.addEventListener('resize',()=>{
+  clearTimeout(_gAgCenterResizeTimer);
+  _gAgCenterResizeTimer=setTimeout(()=>{
+    const tab=document.getElementById('tab-agenda');
+    if(tab&&tab.classList.contains('active'))gAgendaApplyCenter();
+  },120);
+});
 function gAgendaToggleCenter(){
   const on=!gAgendaCenterOn();
   try{localStorage.setItem(G_AG_CENTER_KEY,on?'1':'0');}catch(e){}
   gAgendaApplyCenter();
-  gToast(on?'⇔ Texto centralizado na célula':'Texto à esquerda, como antes');
+  gToast(on?'⇔ Texto bem no meio da célula':'Texto à esquerda/topo, como antes');
 }
 function gAgendaCenter(el){
   if(!el)return;
-  if(!gAgendaCenterOn()){el.style.paddingTop='4px';return;}
-  const box=el.clientHeight||50;
+  if(!gAgendaCenterOn()){el.style.paddingTop='4px';el.style.paddingBottom='4px';return;}
   const hAntes=el.style.height;
-  el.style.paddingTop='4px';
+  el.style.paddingTop='0px';el.style.paddingBottom='0px';
   el.style.height='0px';
-  const texto=Math.max(0,el.scrollHeight-8); /* desconta padding 4+4 */
+  const texto=el.scrollHeight; /* só as linhas, sem padding */
   el.style.height=hAntes;
-  const extra=Math.max(0,Math.floor((box-texto)/2));
-  el.style.paddingTop=Math.max(4,extra)+'px';
+  const caixa=el.clientHeight||48;
+  const respiro=Math.max(2,Math.round((caixa-texto)/2));
+  el.style.paddingTop=respiro+'px';
+  el.style.paddingBottom=respiro+'px';
 }
 function gAgendaFocus(el){
   document.querySelectorAll('#g-ag-wrap td.g-ag-selected').forEach(td=>td.classList.remove('g-ag-selected'));
@@ -8015,7 +8086,7 @@ function gRenderAgenda(){
     let rows='';
     for(let linha=0;linha<2;linha++){
       rows+='<tr>';
-      if(linha===0)rows+='<td class="g-tech" rowspan="2"><input class="g-tech-name" data-ti="'+ti+'" value="'+gEsc(nome)+'" oninput="gAgendaRenameTech(this)" title="Nome do técnico (editável)">'+
+      if(linha===0)rows+='<td class="g-tech" rowspan="2"><textarea class="g-tech-name" rows="2" data-ti="'+ti+'" oninput="gAgendaRenameTech(this)" onblur="gSaveFlush()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur();}" title="Nome do técnico (editável)">'+gEsc(nome)+'</textarea>'+
         '<div class="g-tech-acts"><button class="g-iconbtn" title="Remover técnico deste mês" onclick="gAgendaDelTech('+ti+')">🗑 remover</button></div></td>';
       for(let d=1;d<=dias;d++){
         const dt=new Date(ano,mes-1,d),fds=dt.getDay()===0||dt.getDay()===6;
@@ -8026,7 +8097,7 @@ function gRenderAgenda(){
     }
     return rows;
   }).join('');
-  wrap.innerHTML='<table class="g-table g-agenda"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>';
+  wrap.innerHTML='<table class="g-table g-agenda"><colgroup><col class="g-col-tech">'+'<col class="g-col-dia">'.repeat(dias)+'</colgroup><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>';
   gAgendaApplyCenter();
   wrap.scrollLeft=scrollL;wrap.scrollTop=scrollT;
   if(ehMesAtual&&!scrollL){
@@ -8817,11 +8888,25 @@ async function gImportAgenda(file,opts){
         if(nome)inicios.push({r:r,nome:nome});
       }
       const tecnicos=[],cells={};
+      /* passo entre blocos (planilha atual: atividade, branco,
+         atividade, branco = passo 4, 2ª atividade em +2). O ÚLTIMO
+         técnico não tem bloco seguinte e a linha de respiro final
+         some da grade lida (sem valor) — medir a altura dele lia a
+         linha do respiro e a última linha preenchida se perdia na
+         importação/sincronização. Último usa o passo dos demais;
+         técnico único decide pelo conteúdo das linhas +1/+2. */
+      const passos=[];
+      for(let i=1;i<inicios.length;i++)passos.push(inicios[i].r-inicios[i-1].r);
+      const passo=passos.length?Math.max(...passos):null;
+      const temTexto=r=>(aoa[r]||[]).slice(1).some(v=>v!=null&&String(v).trim()!=='');
       inicios.forEach((ini,ti)=>{
         tecnicos.push(ini.nome);
-        const prox=inicios[ti+1]?inicios[ti+1].r:aoa.length;
-        const altura=prox-ini.r;
-        const linha2=ini.r+(altura>=4?2:1); /* planilha atual: atividade, branco, atividade, branco */
+        const prox=inicios[ti+1]?inicios[ti+1].r:null;
+        let desloc;
+        if(prox!=null)desloc=(prox-ini.r)>=4?2:1;
+        else if(passo!=null)desloc=passo>=4?2:1;
+        else desloc=(temTexto(ini.r+2)||!temTexto(ini.r+1))?2:1;
+        const linha2=ini.r+desloc;
         [ini.r,linha2].forEach((r,linha)=>{
           Object.entries(colDia).forEach(([c,dia])=>{
             const v=aoa[r]&&aoa[r][+c]!=null?String(aoa[r][+c]).trim():'';
