@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  TRADIMAQ · DASHBOARD GERAL V4.6.4 GESTÃO (Corretivas + Agenda + Treinamentos + Reformas) · base V3.1 Executivo AMOLED
+  TRADIMAQ · DASHBOARD GERAL V4.6.9 GESTÃO (Corretivas + Agenda + Treinamentos + Reformas) · base V3.1 Executivo AMOLED
   Revisão visual e de apresentação (todas as funções da V2 preservadas):
   - Design system executivo: IBM Plex Sans/Mono, grafite/marinho + laranja Tradimaq #f47720,
     cores semânticas só para status, hierarquia e tamanhos mínimos legíveis.
@@ -11,6 +11,39 @@
   - Impressão/PDF executivo (Ctrl+P), acessibilidade (foco, aria, reduced-motion)
     e responsivo para notebook e celular.
   - IDs, handlers, parsing, chaves localStorage, histórico JSON e exportações intactos.
+  V4.6.9: Agenda com opção de centralizar o texto na célula
+  (horizontal + vertical de verdade — a conta antiga usava
+  scrollHeight com altura fixa e o texto ficava colado no topo;
+  botão na barra da Agenda liga/desliga, preferência própria,
+  nasce ligado p/ print no grupo) + logo Tradimaq certa no
+  cabeçalho/menu em vez do texto TRADIMAQ (branca no escuro,
+  colorida no claro, texto só como reserva se a imagem falhar).
+  Função, salvamento, chaves, JSON e planilha intactos.
+  V4.6.8: apresentação cabe na tela do notebook sem rolar nem
+  cortar — slide com altura da janela, compactação por altura,
+  encaixe automático por slide (escala só se estourar) e gráfico
+  de custo mais largo/baixo (Dez/26 não sobrepõe mais). Agenda
+  aprovada na V4.6.7 intacta; função, salvamento, chaves, JSON
+  e planilha intactos.
+  V4.6.7: legibilidade (achados de uso 23/12) — gráfico de custo
+  mensal mais alto, legenda em linha própria, eixos legíveis e
+  tooltip por mês; slides de equipamentos/categorias com fonte e
+  contraste maiores; Corretivas com barras enxutas, zebra, modelo/
+  frota em destaque e mais linhas por tela. Função, salvamento,
+  chaves, JSON e planilha intactos.
+  V4.6.6: tema claro coerente (cabeçalho, veredito do Resumo e
+  Agenda deixam de herdar o preto AMOLED sem escopo) + Agenda
+  compacta e legível com vários técnicos (dia 236→184px, célula
+  57→50px, zebra por técnico, separador forte entre técnicos,
+  coluna de hoje tingida, área visível maior). Só CSS: função,
+  salvamento, chaves, JSON e planilha intactos.
+  V4.6.5: rodada de skills (Ponytail + Impeccable + security-audit)
+  sem mudar função/salvamento/formato — escape completo (aspas
+  simples) e ids saneados na migração, texto de planilha escapado
+  nas tabelas de Custos, Chart/XLSX com defer (tela pinta antes),
+  busca de Corretivas com respiro de 120ms, ajuda de Corretivas/
+  Agenda recolhível, botão Hoje na Agenda, contador de resultados,
+  alvos de toque e aria-labels nos botões de ícone.
   V4.6.4: Agenda com texto centralizado na célula (tela e planilha)
   e alça de preenchimento estilo Excel — arrastar o quadradinho do
   canto copia para o intervalo (prévia ao arrastar, Esc cancela,
@@ -68,14 +101,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard Geral V4.6.4 Gestão — Tradimaq</title>
+<title>Dashboard Geral V4.6.9 Gestão — Tradimaq</title>
 <link rel="icon" href="https://gaberoviva-cloud.github.io/Data/5202113.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 
@@ -1405,7 +1438,7 @@ body { overflow-x:hidden; }
 .apres-nb{width:30px;height:30px;border-radius:7px;border:1px solid rgba(var(--sl-fg),.12);background:rgba(var(--sl-fg),.05);color:rgba(var(--sl-fg),.7);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;font-family:inherit;}
 .apres-nb:hover:not(:disabled){background:rgba(var(--sl-fg),.1);color:var(--sl-text);}
 .apres-nb:disabled{opacity:.2;cursor:default;}
-.apres-ctr{font-family:'IBM Plex Mono',monospace;font-size:11px;color:rgba(var(--sl-fg),.4);min-width:44px;text-align:center;}
+.apres-ctr{font-family:'IBM Plex Mono',monospace;font-size:11px;color:rgba(var(--sl-fg),.72);min-width:44px;text-align:center;}
 .apres-right{display:flex;gap:6px;align-items:center;}
 .apres-ib{height:30px;padding:0 11px;border-radius:7px;border:1px solid rgba(var(--sl-fg),.12);background:rgba(var(--sl-fg),.05);color:rgba(var(--sl-fg),.6);font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s;white-space:nowrap;}
 .apres-ib:hover{background:rgba(var(--sl-fg),.1);color:var(--sl-text);}
@@ -1433,21 +1466,21 @@ body { overflow-x:hidden; }
 .astag{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--brand);margin-bottom:12px;display:flex;align-items:center;gap:10px;}
 .astag::after{content:'';flex:1;height:1px;background:rgba(var(--sl-fg),.06);}
 .astit{font-size:42px;font-weight:800;letter-spacing:-.03em;line-height:1.05;color:var(--sl-text);margin-bottom:5px;}
-.assub{font-size:14px;color:rgba(var(--sl-fg),.45);margin-bottom:24px;}
+.assub{font-size:14px;color:rgba(var(--sl-fg),.76);margin-bottom:24px;}
 .akg{display:grid;gap:8px;margin-bottom:14px;}
 .akg.c3{grid-template-columns:repeat(3,1fr);}.akg.c2{grid-template-columns:repeat(2,1fr);}
 @media(max-width:640px){.akg.c3{grid-template-columns:repeat(2,1fr);}}
 .akpi{background:var(--sl-card);border:1px solid rgba(var(--sl-fg),.07);border-radius:12px;padding:18px 16px;position:relative;overflow:hidden;}
 .akpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--kc,var(--brand));}
 .akpi.ok{--kc:#22c55e;}.akpi.warn{--kc:#eab308;}.akpi.danger{--kc:#ef4444;}
-.akl{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.35);font-weight:600;margin-bottom:8px;}
+.akl{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.68);font-weight:600;margin-bottom:8px;}
 .akv{font-family:'IBM Plex Mono',monospace;font-size:34px;font-weight:600;line-height:1;color:var(--kc,var(--brand));}
-.aks{font-size:10px;color:rgba(var(--sl-fg),.3);margin-top:4px;}
+.aks{font-size:10px;color:rgba(var(--sl-fg),.64);margin-top:4px;}
 #apres-overlay .arl{display:flex;flex-direction:column;gap:10px;}
 #apres-overlay .arr{display:grid;grid-template-columns:40px 40px 1fr 60px;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:var(--sl-card);border:1px solid rgba(var(--sl-fg),.06);}
 .arme{font-size:18px;text-align:center;}
-#apres-overlay .arpo{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:700;color:rgba(var(--sl-fg),.3);}
-#apres-overlay .arnm{font-size:13px;font-weight:700;}#apres-overlay .ardt{font-size:10px;color:rgba(var(--sl-fg),.3);margin-top:1px;}
+#apres-overlay .arpo{font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:700;color:rgba(var(--sl-fg),.64);}
+#apres-overlay .arnm{font-size:13px;font-weight:700;}#apres-overlay .ardt{font-size:10px;color:rgba(var(--sl-fg),.64);margin-top:1px;}
 .abt{height:7px;background:rgba(var(--sl-fg),.06);border-radius:4px;overflow:hidden;margin-top:4px;}
 .abf{height:100%;border-radius:4px;}
 #apres-overlay .arpc{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:700;}
@@ -1457,17 +1490,17 @@ body { overflow-x:hidden; }
 .atc{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
 @media(max-width:820px){.atc{grid-template-columns:1fr;}}
 .acard{background:var(--sl-card);border:1px solid rgba(var(--sl-fg),.07);border-radius:12px;padding:14px 16px;}
-.actit{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.3);margin-bottom:10px;}
+.actit{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.64);margin-bottom:10px;}
 .adiv{height:1px;background:linear-gradient(90deg,var(--brand),transparent);margin:18px 0;}
 .aar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
 .aac{flex:1;min-width:140px;padding:11px 13px;border-radius:9px;border:1px solid rgba(var(--sl-fg),.07);background:var(--sl-card);}
 .aac.danger{border-color:rgba(239,68,68,.3);background:rgba(239,68,68,.06);}
 .aac.warn{border-color:rgba(234,179,8,.3);background:rgba(234,179,8,.06);}
 .aac.ok{border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.06);}
-.aacg{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.3);margin-bottom:3px;}
+.aacg{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.64);margin-bottom:3px;}
 .aac.danger .aacg{color:#f87171;}.aac.warn .aacg{color:#eab308;}.aac.ok .aacg{color:#22c55e;}
 .aacv{font-size:20px;font-weight:800;font-family:'IBM Plex Mono',monospace;}
-.aacs{font-size:10px;color:rgba(var(--sl-fg),.3);margin-top:2px;}
+.aacs{font-size:10px;color:rgba(var(--sl-fg),.64);margin-top:2px;}
 .acbg{position:absolute;inset:0;background:radial-gradient(ellipse at 70% 20%,rgba(244,119,32,.08) 0%,transparent 55%);pointer-events:none;}
 .acti{font-size:60px;font-weight:800;letter-spacing:-.04em;line-height:.95;color:var(--sl-text);margin-bottom:14px;}
 .acti em{font-style:normal;background:linear-gradient(90deg,#f47720,#ff9a4c,#f47720);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:ashim 4s linear infinite;}
@@ -1475,7 +1508,7 @@ body { overflow-x:hidden; }
 .acme{display:flex;gap:20px;flex-wrap:wrap;}
 .acst{border-left:2px solid var(--brand);padding-left:12px;}
 .acsv{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:700;color:var(--sl-text);}
-.acsl{font-size:10px;color:rgba(var(--sl-fg),.4);margin-top:1px;}
+.acsl{font-size:10px;color:rgba(var(--sl-fg),.72);margin-top:1px;}
 .apres-ring{position:fixed;bottom:16px;right:16px;z-index:9200;display:none;}
 .apres-rbg{fill:none;stroke:rgba(var(--sl-fg),.1);stroke-width:3;}
 .apres-rprog{fill:none;stroke:var(--brand);stroke-width:3;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .1s linear;}
@@ -1600,7 +1633,7 @@ body { overflow-x:hidden; }
 .fc-spark-delta{font-family:'IBM Plex Mono',monospace;font-size:9px;font-weight:700;margin-left:4px;white-space:nowrap;}
 .fc-spark-delta.up{color:#ef4444;}
 .fc-spark-delta.down{color:#22c55e;}
-.fc-spark-delta.flat{color:rgba(var(--sl-fg),.35);}
+.fc-spark-delta.flat{color:rgba(var(--sl-fg),.68);}
 
 /* ══ V3 EXECUTIVO · design system ══ */
 :root{--brand:#f47720;--brand2:#ff9a4c;--ok:#1f9d63;--warn:#b7791f;--danger:#c0392b;--info:#2f6fb2;--purple:#8a7ca8;--radius:14px}
@@ -1692,7 +1725,7 @@ button,input,select,textarea{font-family:inherit}
 /* Apresentação executiva */
 #apres-overlay{font-family:'IBM Plex Sans',system-ui,sans-serif;--sl-bg:#0d1218;--sl-card:#171e27;--sl-chrome:rgba(13,18,24,.96)}
 #apres-overlay.light{--sl-bg:#f4f6f8;--sl-card:#ffffff;--sl-text:#14202e;--sl-chrome:rgba(255,255,255,.96)}
-.apres-keys{font-size:11px;color:rgba(var(--sl-fg),.45);margin-right:6px;white-space:nowrap}
+.apres-keys{font-size:11px;color:rgba(var(--sl-fg),.76);margin-right:6px;white-space:nowrap}
 .aslide,.acover{max-width:1180px}
 .astag{color:var(--brand);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
 .astit{font-size:clamp(30px,4.4vw,44px);letter-spacing:-.035em;line-height:1.08}
@@ -2146,6 +2179,172 @@ textarea.g-auto{resize:none;overflow:hidden;line-height:1.45}
 @media print{
   #dash-screen .top-bar,#dash-screen .live-bar{position:static}
 }
+/* ══ V4.6.5 · skills: ajuda recolhível, toque e foco ══ */
+.g-help{margin-top:4px;max-width:760px}
+.g-help summary{cursor:pointer;font-size:11.5px;font-weight:700;color:var(--brand2);list-style:none}
+.g-help summary::-webkit-details-marker{display:none}
+.g-help summary::before{content:'› ';display:inline-block;transition:.15s}
+.g-help[open] summary::before{transform:rotate(90deg)}
+.g-iconbtn{width:32px;height:32px}
+.g-chev{width:32px;height:32px}
+.g-chip{padding:7px 12px}
+.g-btn:active,.g-chip:active,.g-iconbtn:active,.g-chev:active{transform:translateY(1px)}
+@media print{.g-help{display:none!important}}
+
+/* ══ V4.6.6 · tema claro coerente + Agenda legível (só CSS) ══
+   Causa do tema claro quebrado: overrides AMOLED sem escopo
+   (.top-bar com !important, .exec-verdict, th de fim de semana/
+   hoje da Agenda) pintavam preto nos dois temas, com texto do
+   tema claro por cima. Aqui o claro ganha superfície própria;
+   o escuro AMOLED não muda. */
+[data-theme="light"] .top-bar{background:rgba(255,255,255,.96)!important;border-bottom:1px solid var(--border2);color:var(--text);box-shadow:0 6px 18px -14px rgba(20,32,46,.45)}
+[data-theme="light"] #dash-screen .live-bar{background:var(--surface2);box-shadow:0 10px 18px -14px rgba(20,32,46,.35)}
+[data-theme="light"] .exec-verdict{background:linear-gradient(120deg,#ffffff 0%,#f6f8fa 100%);color:var(--text);box-shadow:0 1px 2px var(--shadow)}
+[data-theme="light"] .exec-verdict .exec-kicker{color:#b34d0d}
+[data-theme="light"] .exec-verdict-title{color:var(--text)}
+[data-theme="light"] .exec-verdict-sub,[data-theme="light"] .exec-verdict-meta{color:var(--text2)}
+/* Agenda compacta: mais dias e mais técnicos por tela, sem
+   encolher a fonte. Zebra por par de linhas (cada técnico tem
+   2), separador forte ao fim de cada técnico, grade vertical. */
+#g-ag-wrap{max-height:calc(100svh - 230px);min-height:320px;scrollbar-width:thin;scrollbar-color:var(--border2) transparent}
+.g-agenda th{width:184px;min-width:184px;max-width:184px;padding:5px 2px;border-right:1px solid var(--border)}
+.g-agenda th.g-th-tech{width:160px;min-width:160px;max-width:160px;box-shadow:8px 0 10px -8px rgba(0,0,0,.55)}
+.g-agenda td.g-tech{width:160px;min-width:160px;max-width:160px;padding:6px 8px;border-right:1px solid var(--border2);box-shadow:8px 0 10px -8px rgba(0,0,0,.45)}
+.g-agenda td:not(.g-tech){width:184px;min-width:184px;max-width:184px;height:58px;padding:3px 4px;border-right:1px solid var(--border)}
+.g-ag-cell{height:50px;min-height:50px;padding:4px 6px;line-height:1.3}
+.g-agenda tbody tr:nth-child(4n+3) td:not(.g-fds):not(.g-hoje),
+.g-agenda tbody tr:nth-child(4n+4) td:not(.g-fds):not(.g-hoje){background:color-mix(in srgb,var(--surface2) 72%,var(--surface))}
+.g-agenda tbody tr:nth-child(even) td{border-bottom:2px solid var(--border2)}
+.g-agenda tbody tr:hover td:not(.g-fds):not(.g-hoje){background:color-mix(in srgb,var(--brand) 6%,var(--surface))}
+.g-agenda td.g-hoje{background:rgba(244,119,32,.10)}
+.g-agenda th.g-hoje .g-dia-num{color:#fff}
+.g-tech-name{font-size:12.5px;padding:4px 6px}
+.g-tech-acts{margin-top:3px}
+.g-tech-acts .g-iconbtn{height:22px}
+/* Agenda no claro: fim de semana/hoje tingidos, nunca bloco preto;
+   cores de status escurecidas p/ contraste sobre branco. */
+[data-theme="light"] .g-agenda th{background:var(--surface2);color:var(--text2)}
+[data-theme="light"] .g-agenda th.g-th-tech{background:var(--surface3);color:var(--text)}
+[data-theme="light"] .g-agenda th.g-fds{background:#f3e7dc;color:#6b4a2f}
+[data-theme="light"] .g-agenda th.g-fds .g-dia-num{color:#6b4a2f}
+[data-theme="light"] .g-agenda td.g-fds{background:rgba(244,119,32,.07)}
+[data-theme="light"] .g-agenda th.g-hoje{background:#fde3cf;color:#7c3f0e;box-shadow:inset 0 -3px 0 var(--brand)}
+[data-theme="light"] .g-agenda th.g-hoje .g-dia-num{color:#9a3f08}
+[data-theme="light"] .g-agenda td.g-hoje{background:rgba(244,119,32,.13)}
+[data-theme="light"] .g-agenda td.g-tech{background:var(--surface2)}
+[data-theme="light"] .g-ag-cell.g-ferias{color:#0369a1}
+[data-theme="light"] .g-ag-cell.g-feriado{color:#a21caf}
+[data-theme="light"] .g-ag-cell.g-corretiva{color:#b34d0d;font-weight:650}
+@media(max-width:900px){#g-ag-wrap{max-height:none;min-height:260px}}
+@media print{#g-ag-wrap{max-height:none;min-height:0}}
+
+/* ══ V4.6.7 · legibilidade: gráficos, apresentação e Corretivas ══
+   Achados de uso 23/12: linhas do custo uma em cima da outra,
+   equipamentos/categorias difíceis de ler no Apresentar e layout
+   de Corretivas apertado. Só apresentação visual — função,
+   salvamento, chaves, JSON e planilha intactos. */
+#apres-overlay .abt{height:10px;border-radius:5px;background:rgba(var(--sl-fg),.12)}
+#apres-overlay .actit{font-size:11.5px;color:rgba(var(--sl-fg),.72);margin-bottom:14px}
+#apres-overlay .assub{color:rgba(var(--sl-fg),.78)}
+#apres-overlay .akl{font-size:11px;color:rgba(var(--sl-fg),.7)}
+#apres-overlay .aks{font-size:12.5px;color:rgba(var(--sl-fg),.74)}
+#apres-overlay .acard{padding:18px 20px;border-color:rgba(var(--sl-fg),.14)}
+#tab-corretivas .g-head{margin-bottom:8px}
+#tab-corretivas .g-bar{padding:8px 10px;gap:6px;margin-bottom:8px;border-radius:10px}
+#tab-corretivas .g-btn,#tab-corretivas .g-sel,#tab-corretivas .g-inp{padding:6px 9px;font-size:11.5px}
+#tab-corretivas .g-kpis{align-items:center;margin-bottom:8px}
+#tab-corretivas .g-kpi{padding:6px 12px}
+#tab-corretivas .g-kpi .v{font-size:18px}
+#tab-corretivas .g-conf{padding:9px 12px;margin-bottom:8px}
+#g-corr-wrap{max-height:calc(100svh - 292px);min-height:260px;scrollbar-width:thin;scrollbar-color:var(--border2) transparent}
+.g-corr-table{min-width:1026px}
+.g-corr-table th{font-size:10.5px;padding:10px 8px;color:var(--text2)}
+.g-corr-table td{padding:5px 6px}
+.g-corr-table tbody tr:nth-child(even):not(.g-det) td{background:color-mix(in srgb,var(--surface2) 62%,var(--surface))}
+.g-corr-table tbody tr:hover td{background:color-mix(in srgb,var(--brand) 6%,var(--surface))}
+.g-corr-table tr.g-vencida td{background:rgba(239,68,68,.08)}
+.g-corr-table tr.g-proxima td{background:rgba(234,179,8,.07)}
+.g-corr-table tr.g-vencida td.g-frz0{box-shadow:inset 3px 0 0 #ef4444}
+.g-corr-table tr.g-proxima td.g-frz0{box-shadow:inset 3px 0 0 #eab308}
+.g-corr-table .g-cell{font-size:12.5px;padding:6px 7px}
+.g-corr-table td.g-frz2 input{font-size:13.5px;font-weight:750;letter-spacing:.01em}
+.g-corr-table td.g-frz3 input{font-size:12.5px;font-weight:700}
+.g-corr-sub{font-size:11px;color:var(--text2);opacity:.82;padding:1px 7px 4px}
+.g-corr-table select.g-pill{font-size:12px;padding:8px 10px}
+.g-corr-table .g-cell[type="date"]{font-size:11.5px}
+.g-corr-table .g-dias{font-size:16px;padding-top:4px}
+.g-corr-table .g-dias small{font-size:9px}
+.g-corr-table .g-frz3{left:238px}
+.g-corr-table .g-rowacts{justify-content:flex-end;padding-top:3px}
+@media(max-width:900px){#g-corr-wrap{max-height:none;min-height:240px}}
+@media print{#g-corr-wrap{max-height:none;min-height:0}}
+
+/* ══ V4.6.8 · apresentação cabe na tela (sem rolar/cortar) ══
+   Achado de uso 23/12: no notebook os slides estouravam a altura
+   (gráfico de custo escalava pela largura; equipamentos com 10
+   linhas) e a apresentação rolava/cortava. Agora o slide tem a
+   altura da janela, a compactação acompanha a altura da tela e
+   um encaixe automático (apresFitSlide) escala o slide só se o
+   conteúdo ainda passar. Agenda aprovada não é tocada; função,
+   salvamento, chaves, JSON e planilha intactos. */
+.apres-sw{height:100dvh;padding-top:50px;overflow:hidden}
+#apres-overlay .aslide,#apres-overlay .acover{
+  height:calc(100dvh - 50px);min-height:0;overflow:hidden;
+  justify-content:center!important;
+  padding:clamp(10px,2vh,22px) clamp(20px,4vw,56px) clamp(40px,6.5vh,54px)!important;
+}
+#apres-overlay .aslide.on,#apres-overlay .acover.on{animation:none}
+#apres-overlay .acover>div:not(.acbg):not(.aslide-foot){
+  padding:clamp(14px,3vh,40px) clamp(20px,4vw,56px) clamp(40px,6.5vh,54px)!important;
+}
+#apres-overlay .astag{margin-bottom:6px}
+#apres-overlay .astit{font-size:clamp(25px,4.6vh,40px);margin-bottom:4px}
+#apres-overlay .assub{font-size:13.5px;line-height:1.4;margin-bottom:12px}
+#apres-overlay .akg{gap:8px;margin-bottom:10px}
+#apres-overlay .akpi{padding:11px 13px}
+#apres-overlay .akl{margin-bottom:4px}
+#apres-overlay .akv{font-size:clamp(23px,3.8vh,32px)}
+#apres-overlay .acard{padding:13px 16px}
+#apres-overlay .actit{margin-bottom:9px}
+#apres-overlay .arl{gap:6px}
+#apres-overlay .arr{padding:7px 12px}
+#apres-overlay .aar{gap:8px;margin-top:10px}
+#apres-overlay .aac{padding:9px 12px}
+#apres-overlay .aacv{font-size:18px}
+#apres-overlay .adiv{margin:11px 0}
+#apres-overlay .acti{font-size:clamp(38px,7.5vh,58px);margin-bottom:10px}
+#apres-overlay .aslide>.acard[style]{padding:13px 16px 7px!important;margin-bottom:12px!important}
+#apres-overlay .acard>div[style]{padding-top:4px!important;padding-bottom:4px!important}
+#apres-overlay .aslide table th{padding:4px 8px!important}
+#apres-overlay .aslide table td{padding:3.5px 8px!important}
+#apres-overlay .aslide-foot{left:clamp(20px,4vw,56px);right:clamp(20px,4vw,56px);bottom:25px;padding-top:7px;font-size:10.5px}
+.apres-dots{bottom:10px}
+@media(max-height:700px){
+  #apres-overlay .astit{font-size:clamp(23px,4.2vh,32px)}
+  #apres-overlay .assub{font-size:12.5px;margin-bottom:9px}
+  #apres-overlay .akpi{padding:8px 11px}
+  #apres-overlay .acard{padding:10px 13px}
+  #apres-overlay .arr{padding:5px 10px}
+  #apres-overlay .aslide table td{padding:2.5px 7px!important}
+}
+@media(max-width:900px){
+  #apres-overlay .aslide,#apres-overlay .acover{padding-left:18px!important;padding-right:18px!important}
+  #apres-overlay .aslide-foot{left:18px;right:18px}
+}
+@media print{#apres-overlay{display:none!important}}
+
+/* ══ V4.6.9 · logo certa no cabeçalho + Agenda centralizada ══
+   Menu lateral mostra a logo Tradimaq (imagem), não o texto;
+   recolhido volta o "T". Agenda: botão Centralizar liga o
+   texto no meio da célula (horizontal aqui, vertical no JS);
+   desligado volta esquerda/topo. Preferência em chave própria,
+   dado/salvamento/planilha intactos. */
+.side-brand{display:flex;align-items:center;min-height:30px}
+.side-brand img{height:26px;max-width:172px;object-fit:contain;object-position:left center;display:block}
+#dash-screen.side-collapsed .side-brand img{display:none}
+#g-ag-wrap .g-ag-cell{text-align:center}
+#g-ag-wrap.g-ag-left .g-ag-cell{text-align:left}
+#g-ag-center-btn[aria-pressed="true"]{background:rgba(244,119,32,.16);border-color:var(--brand);color:var(--brand2)}
 </style>
 <!-- Fallback vazio: o histórico oficial é carregado do JSON em nuvem -->
 </head>
@@ -2261,12 +2460,12 @@ textarea.g-auto{resize:none;overflow:hidden;line-height:1.45}
       <button class="icon-btn" id="save-btn" title="Registrar/atualizar o dia diretamente no JSON local vinculado" onclick="salvarRegistroJSON()" aria-label="Atualizar registro no JSON local" style="font-size:12px;width:auto;padding:0 12px;font-weight:700;font-family:inherit">Atualizar registro</button>
       <button class="icon-btn" id="rel-semanal-btn" onclick="gRelAbrir()" title="Gerar o relatório semanal pra gestão (prévia, texto p/ WhatsApp/e-mail e PDF)" aria-label="Abrir relatório semanal" style="font-size:12px;width:auto;padding:0 12px;font-weight:700;font-family:inherit">📋 Relatório semanal</button>
       <button class="icon-btn" id="apres-btn" onclick="abrirApresentacao()" aria-label="Abrir modo Apresentar" style="display:none;font-size:12px;width:auto;padding:0 14px;font-weight:700;font-family:inherit">▶ Apresentar</button>
-      <button class="icon-btn" title="Atualizar / substituir planilhas" onclick="voltarUpload()" aria-label="Voltar para atualizar ou substituir planilhas" style="width:auto;padding:0 11px;font-size:12px;font-weight:700;font-family:inherit">↻ Dados</button>
+      <button class="icon-btn" title="Atualizar / substituir planilhas" onclick="voltarUpload()" aria-label="Voltar para atualizar ou substituir planilhas" style="width:auto;padding:0 11px;font-size:14.5px;font-weight:700;font-family:inherit">↻ Dados</button>
     </div>
   </div>
   <!-- ══ MENU LATERAL (V4.2) ══ -->
   <aside class="side-nav" aria-label="Menu principal do dashboard">
-    <div class="side-brand">TRADI<em>MAQ</em></div>
+    <div class="side-brand"><img id="side-logo-img" src="https://gaberoviva-cloud.github.io/LOGO_tradimaq_branca.png" alt="Tradimaq" onerror="this.style.display='none';document.getElementById('side-logo-txt').style.display='inline'"><span id="side-logo-txt" style="display:none">TRADI<em>MAQ</em></span></div>
     <div class="side-brand-sub">Dashboard · Gestão</div>
     <div class="side-sec">Painel</div>
     <button class="tab-btn active" id="tab-resumo-btn" onclick="switchTab('resumo',this)" title="Resumo executivo"><span class="side-ico">📊</span><span class="side-lbl">Resumo</span></button>
@@ -2282,7 +2481,7 @@ textarea.g-auto{resize:none;overflow:hidden;line-height:1.45}
     <div class="side-sec">Ferramentas</div>
     <a class="side-link" href="https://gaberoviva-cloud.github.io/Pages/central_preventivas_tradimaq.html" target="_blank" rel="noopener noreferrer" title="Abrir a Central de Preventivas em nova aba"><span class="side-ico">🗂️</span><span class="side-lbl">Preventivas</span><span class="side-ext">↗</span></a>
     <a class="side-link" href="https://gaberoviva-cloud.github.io/Pages/Gerenciador_PDF.html" target="_blank" rel="noopener noreferrer" title="Abrir o Gerenciador de PDFs (Documentos) em nova aba"><span class="side-ico">📄</span><span class="side-lbl">Documentos</span><span class="side-ext">↗</span></a>
-    <div class="side-foot">V4.6.4 Gestão<br>Preventivas e Documentos abrem em nova aba, sem perder o dashboard.</div>
+    <div class="side-foot">V4.6.9 Gestão<br>Preventivas e Documentos abrem em nova aba, sem perder o dashboard.</div>
     <button class="side-toggle" id="side-toggle-btn" onclick="sideToggle()" title="Recolher/expandir o menu" aria-label="Recolher ou expandir o menu lateral"><span class="side-ico" id="side-toggle-ico">⟨</span><span class="side-lbl">Recolher menu</span></button>
   </aside>
   <div id="side-backdrop" onclick="sideFecharGaveta()" aria-hidden="true"></div>
@@ -2756,7 +2955,7 @@ textarea.g-auto{resize:none;overflow:hidden;line-height:1.45}
       <div class="chart-row" style="margin-bottom:20px">
         <div class="chart-card">
           <h3>Custo por Mês</h3>
-          <div class="chart-wrap" style="height:220px"><canvas id="chart-custo-mes"></canvas></div>
+          <div class="chart-wrap" style="height:290px"><canvas id="chart-custo-mes"></canvas></div>
         </div>
         <div class="chart-card">
           <h3>Custo por Filial · MG → SP → GO → ES → PA</h3>
@@ -2949,7 +3148,7 @@ textarea.g-auto{resize:none;overflow:hidden;line-height:1.45}
         <div>
           <div class="g-kicker">Gestão · tudo num lugar só</div>
           <div class="g-title">Corretivas</div>
-          <div class="g-sub">Mesma planilha de hoje, uma lista por filial/lugar. A tabela mostra o essencial numa tela só; clique no <b>›</b> da linha para abrir os detalhes (RM/RS, OC, itens, vale e caminho) e atualizar sem rolar de lado. Preencheu, salvou sozinho neste navegador. Crie a planilha da filial na sua pasta (botão <b>➕ Criar</b>) ou vincule a existente e salve direto nela com <b>Ctrl+S</b> (sem baixar arquivo novo) — ela já sai formatada no padrão visual; o <b>JSON do ano</b> continua como arquivo/backup.</div>
+          <details class="g-help"><summary>Como funciona</summary><div class="g-sub">Mesma planilha de hoje, uma lista por filial/lugar. A tabela mostra o essencial numa tela só; clique no <b>›</b> da linha para abrir os detalhes (RM/RS, OC, itens, vale e caminho) e atualizar sem rolar de lado. Preencheu, salvou sozinho neste navegador. Crie a planilha da filial na sua pasta (botão <b>➕ Criar</b>) ou vincule a existente e salve direto nela com <b>Ctrl+S</b> (sem baixar arquivo novo) — ela já sai formatada no padrão visual; o <b>JSON do ano</b> continua como arquivo/backup.</div></details>
         </div>
         <div class="g-saved"><b>●</b> <span class="g-saved-txt">Autosave ativo</span></div>
       </div>
@@ -2975,6 +3174,7 @@ textarea.g-auto{resize:none;overflow:hidden;line-height:1.45}
         <button class="g-btn" id="g-corr-sort-dir" onclick="gCorrSortDir()" title="Inverter a ordem">↑</button>
         <button class="g-btn" onclick="gCorrExpandirTudo(true)" title="Abrir os detalhes de todas as linhas visíveis">Expandir tudo</button>
         <button class="g-btn" onclick="gCorrExpandirTudo(false)" title="Fechar todos os detalhes">Recolher</button>
+        <span class="g-lbl" id="g-corr-count" aria-live="polite"></span>
         <button class="g-btn primary" onclick="gCorrAdd()">＋ Nova corretiva</button>
       </div>
       <div class="g-bar">
@@ -3019,7 +3219,7 @@ textarea.g-auto{resize:none;overflow:hidden;line-height:1.45}
         <div>
           <div class="g-kicker">Gestão · tudo num lugar só</div>
           <div class="g-title">Agenda dos técnicos</div>
-          <div class="g-sub">Mesma grade da planilha de agenda: cada técnico com 2 linhas de atividade por dia, texto livre. Clique na célula e digite — salva sozinho neste navegador e, criando/vinculando a planilha na sua pasta, <b>Ctrl+S</b> grava direto nela, já formatada no padrão visual. O <b>JSON do ano</b> guarda corretivas + agenda juntas como arquivo/backup do ano.</div>
+          <details class="g-help"><summary>Como funciona</summary><div class="g-sub">Mesma grade da planilha de agenda: cada técnico com 2 linhas de atividade por dia, texto livre. Clique na célula e digite — salva sozinho neste navegador e, criando/vinculando a planilha na sua pasta, <b>Ctrl+S</b> grava direto nela, já formatada no padrão visual. O <b>JSON do ano</b> guarda corretivas + agenda juntas como arquivo/backup do ano.</div></details>
         </div>
         <div class="g-saved"><b>●</b> <span class="g-saved-txt">Autosave ativo</span></div>
       </div>
@@ -3033,6 +3233,8 @@ textarea.g-auto{resize:none;overflow:hidden;line-height:1.45}
         <select class="g-sel" id="g-ag-mes" onchange="gSetMes(this.value)" aria-label="Mês"></select>
         <select class="g-sel g-ano-sel" onchange="gSetAno(this.value)" aria-label="Ano ativo"></select>
         <button class="g-btn" onclick="gAgendaNav(1)" title="Próximo mês">▶</button>
+        <button class="g-btn" onclick="gAgendaHoje()" title="Voltar para o mês atual e rolar até hoje">Hoje</button>
+        <button class="g-btn" id="g-ag-center-btn" onclick="gAgendaToggleCenter()" aria-pressed="true" title="Texto no meio da célula (horizontal e vertical) — bom p/ print no grupo. Clique p/ voltar à esquerda">⇔ Centralizar texto</button>
         <span class="g-ano-badge g-ano-badge-txt" title="O JSON exportado é o arquivo/backup deste ano">JSON · —</span>
         <div class="g-sep"></div>
         <button class="g-btn primary" onclick="gAgendaAddTech()">＋ Técnico</button>
@@ -3739,7 +3941,7 @@ function renderCustos(d){
   document.getElementById('kpi-custo').innerHTML=`
     <div class="kpi brand"><div class="kpi-lbl">Total no Período</div><div class="kpi-val" style="font-size:22px">${curr(d.totalGeral)}</div><div class="kpi-sub">${Object.keys(d.byMonth).length} meses · 5 filiais plataformas</div></div>
     <div class="kpi info"><div class="kpi-lbl">Custo Médio / Equipamento</div><div class="kpi-val" style="font-size:22px">${curr(custoMedioEquip)}</div><div class="kpi-sub">${fmt(totalFrota)} equipamentos na frota</div></div>
-    <div class="kpi warn"><div class="kpi-lbl">Maior Categoria</div><div class="kpi-val" style="font-size:14px">${natTop?natTop[0]:'—'}</div><div class="kpi-sub">${natTop?curr(natTop[1]):''}</div></div>
+    <div class="kpi warn"><div class="kpi-lbl">Maior Categoria</div><div class="kpi-val" style="font-size:14px">${natTop?escExec(natTop[0]):'—'}</div><div class="kpi-sub">${natTop?curr(natTop[1]):''}</div></div>
     <div class="kpi purple"><div class="kpi-lbl">Baterias (total)</div><div class="kpi-val" style="font-size:22px">${curr(d.baterias.total)}</div><div class="kpi-sub">Manutenção ${curr(d.baterias.manut)} · Peças avulsas ${curr(d.baterias.pecas)}</div></div>
   `;
 
@@ -3758,7 +3960,7 @@ function renderCustos(d){
   const natRows=natSorted.map(([nat,val])=>{
     const pct=d.totalGeral>0?(val/d.totalGeral*100).toFixed(1):'0.0';
     const isBat=nat==='MANUTENÇÃO EM BATERIAS';
-    return `<tr${isBat?' style="background:rgba(168,85,247,.08)"':''}><td>${nat}${isBat?' 🔋':''}</td><td style="text-align:right">${curr(val)}</td><td style="text-align:right">${pct}%</td></tr>`;
+    return `<tr${isBat?' style="background:rgba(168,85,247,.08)"':''}><td>${escExec(nat)}${isBat?' 🔋':''}</td><td style="text-align:right">${curr(val)}</td><td style="text-align:right">${pct}%</td></tr>`;
   }).join('');
   document.getElementById('tbl-custo-nat').innerHTML=`<table style="width:100%;border-collapse:collapse"><thead><tr><th>Categoria (Natureza)</th><th style="text-align:right">Total</th><th style="text-align:right">% do Total</th></tr></thead></table><div class="tbl-scroll-body"><table style="width:100%;border-collapse:collapse"><tbody>${natRows}</tbody></table></div>`;
 
@@ -3772,7 +3974,7 @@ function renderCustos(d){
     const col=isBat?'#8a7ca8':'#f47720';
     return `<div style="display:grid;grid-template-columns:1fr 130px;align-items:center;gap:14px;padding:9px 0;border-bottom:1px solid var(--border)">
       <div>
-        <div style="font-size:12px;font-weight:700">${nat}${isBat?' 🔋':''}</div>
+        <div style="font-size:12px;font-weight:700">${escExec(nat)}${isBat?' 🔋':''}</div>
         <div style="font-size:10px;color:var(--muted);margin:3px 0 5px">${pctTot}% do total</div>
         <div style="height:6px;background:var(--border);border-radius:4px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${col};border-radius:4px"></div></div>
       </div>
@@ -3794,13 +3996,13 @@ function populateCustoHistFilters(d){
   if(!filSel||!mesSel||!natSel)return;
   const curFil=filSel.value, curMes=mesSel.value, curNat=natSel.value;
   const fils=[...new Set(d.detailRows.map(r=>r.uf))].filter(Boolean).sort();
-  filSel.innerHTML='<option value="">Todas</option>'+fils.map(f=>`<option value="${f}">${NM[f]||f}</option>`).join('');
+  filSel.innerHTML='<option value="">Todas</option>'+fils.map(f=>`<option value="${escExec(f)}">${escExec(NM[f]||f)}</option>`).join('');
   filSel.value=curFil;
   const meses=[...new Set(d.detailRows.map(r=>r.mo))].filter(m=>m!=null).sort((a,b)=>a-b);
   mesSel.innerHTML='<option value="">Todos</option>'+meses.map(m=>`<option value="${m}">${MESES_PT[m]||m}</option>`).join('');
   mesSel.value=curMes;
   const nats=[...new Set(d.detailRows.map(r=>r.nat))].filter(Boolean).sort();
-  natSel.innerHTML='<option value="">Todas</option>'+nats.map(n=>`<option value="${n}">${n}</option>`).join('');
+  natSel.innerHTML='<option value="">Todas</option>'+nats.map(n=>`<option value="${escExec(n)}">${escExec(n)}</option>`).join('');
   natSel.value=curNat;
 }
 
@@ -3847,11 +4049,11 @@ function renderCustoHistorico(d,filtros){
   }
   const thead=`<table style="width:100%;border-collapse:collapse"><thead><tr><th>Filial</th><th>TPE</th><th>Mês</th><th>Categoria</th><th>Produto / Serviço</th><th style="text-align:right">Custo</th></tr></thead></table>`;
   const body=shown.map(r=>`<tr>
-      <td><span class="fpill">${r.uf}</span></td>
-      <td style="font-family:'IBM Plex Mono',monospace;font-weight:700">${r.equip||'—'}</td>
+      <td><span class="fpill">${escExec(r.uf)}</span></td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-weight:700">${escExec(r.equip||'—')}</td>
       <td>${MESES_PT[r.mo]||r.mo}</td>
-      <td style="font-size:11px;color:var(--muted)">${r.nat}</td>
-      <td style="font-size:11px">${r.prod||'—'}</td>
+      <td style="font-size:11px;color:var(--muted)">${escExec(r.nat)}</td>
+      <td style="font-size:11px">${escExec(r.prod||'—')}</td>
       <td style="text-align:right;font-family:'IBM Plex Mono',monospace;font-weight:700;color:var(--brand)">${curr(r.val)}</td>
     </tr>`).join('');
   tbl.innerHTML=thead+`<div class="tbl-scroll-body"><table style="width:100%;border-collapse:collapse"><tbody>${body}</tbody></table></div>`;
@@ -3879,16 +4081,16 @@ function renderChartsCusto(d){
   const dark=document.documentElement.getAttribute('data-theme')==='dark';
   const tc=dark?'rgba(255,255,255,.75)':'rgba(0,0,0,.75)';
   const gc=dark?'rgba(255,255,255,.07)':'rgba(0,0,0,.07)';
-  const base={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:tc,font:{size:10,family:'IBM Plex Sans'}}}},scales:{x:{ticks:{color:tc,font:{size:11,family:'IBM Plex Sans'}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:10,family:'IBM Plex Sans'}},grid:{color:gc}}}};
+  const base={responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:tc,font:{size:11.5,family:'IBM Plex Sans'},usePointStyle:true,boxWidth:8}},tooltip:{filter:i=>i.dataset.label!=='_baixo'&&i.dataset.label!=='Faixa provável',callbacks:{label:i=>' '+i.dataset.label+': R$ '+Number(i.parsed.y).toLocaleString('pt-BR',{maximumFractionDigits:0})}}},scales:{x:{ticks:{color:tc,font:{size:11.5,family:'IBM Plex Sans'}},grid:{color:gc}},y:{ticks:{color:tc,font:{size:11,family:'IBM Plex Sans'},callback:v=>v>=1000?'R$'+(v/1000).toLocaleString('pt-BR')+'k':'R$'+v},grid:{color:gc}}}};
 
   // Custo por mês — uma linha por filial + total tracejado (estilo da apresentação)
   const meses=Object.keys(d.byMonth).map(Number).sort((a,b)=>a-b);
   const mesLabels=meses.map(m=>MESES_PT[m]||m);
   const filDatasets=FILIAL_ORDEM.filter(u=>d.byUF[u].total>0).map(u=>({
     label:u,data:meses.map(m=>d.byUF[u].byMonth[m]||0),borderColor:UF_COLORS[u],
-    backgroundColor:UF_COLORS[u],tension:.3,pointRadius:3,borderWidth:2.5,fill:false
+    backgroundColor:UF_COLORS[u],tension:.3,pointRadius:2.5,pointHoverRadius:5,borderWidth:3,fill:false
   }));
-  const totalDataset={label:'Total',data:meses.map(m=>d.byMonth[m]),borderColor:'rgba(255,255,255,.35)',borderDash:[5,4],borderWidth:1.5,pointRadius:0,fill:false,tension:.3};
+  const totalDataset={label:'Total',data:meses.map(m=>d.byMonth[m]),borderColor:dark?'rgba(255,255,255,.5)':'rgba(20,32,46,.5)',borderDash:[5,4],borderWidth:1.5,pointRadius:0,fill:false,tension:.3};
   // V4.6 · projeção do custo total: tracejado laranja + faixa provável
   let custoLabels=mesLabels, custoDatasets=[...filDatasets,totalDataset], custoOpts=base;
   try{
@@ -3905,7 +4107,7 @@ function renderChartsCusto(d){
       custoDatasets.push({label:'_baixo',data:baseProj.concat(fcC.map(f=>f.baixo)),borderColor:'transparent',backgroundColor:'transparent',pointRadius:0,fill:false,tension:.25,spanGaps:true});
       custoDatasets.push({label:'Total projetado',data:baseProj.concat(fcC.map(f=>f.valor)),borderColor:'#f47720',borderDash:[7,5],borderWidth:2.5,pointRadius:3.5,pointStyle:'rectRot',fill:false,tension:.25,spanGaps:true});
       custoLabels=histC.map(p=>_projLabelMes(p.x)).concat(fcC.map(f=>_projLabelMes(f.x)));
-      custoOpts={...base,plugins:{...base.plugins,legend:{labels:{color:tc,font:{size:10,family:'IBM Plex Sans'},filter:i=>i.text!=='_baixo'}},
+      custoOpts={...base,plugins:{...base.plugins,legend:{labels:{color:tc,font:{size:11.5,family:'IBM Plex Sans'},usePointStyle:true,boxWidth:8,filter:i=>i.text!=='_baixo'}},
         projSeparador:{index:nC-1,label:'projeção →'}}};
     }
   }catch(e){/* projeção é acréscimo: nunca quebra o gráfico de custos */}
@@ -4186,7 +4388,6 @@ function renderMat(m){
   const cntSoOS=osUnicas.size;
   const cntRM=rmUnicas.size;
   const cntBX=items.filter(i=>i.hasBX).length;
-  console.log('[PIPELINE] OS únicas:',cntSoOS,'| RM únicas:',cntRM,'| BX total itens:',cntBX);
   const pvStages=[
     {lbl:'OS Abertas', sub:'OS únicas (col D)', cnt:cntSoOS, cls:'active', border:'has-items'},
     {lbl:'RMs Geradas', sub:'RMs únicas (col H)', cnt:cntRM, cls:'urgent', border:'has-urgent'},
@@ -4543,7 +4744,7 @@ function applyBxFilter(){
   const tbodyRows=rows.map(r=>{
     const filNm=NM[r.filKey]||r.filKey.split(' ')[0]||'—';
     const bxStr=r.bxDate.toLocaleDateString('pt-BR');
-    const tipoBadge=r.tipo==='P'?'<span class="tipo-p-badge tipo-badge">P</span>':r.tipo==='C'?'<span class="tipo-c-badge tipo-badge">C</span>':`<span style="font-size:9px;color:var(--muted)">${r.tipo||'—'}</span>`;
+    const tipoBadge=r.tipo==='P'?'<span class="tipo-p-badge tipo-badge">P</span>':r.tipo==='C'?'<span class="tipo-c-badge tipo-badge">C</span>':`<span style="font-size:11px;font-weight:700;color:var(--muted)">${r.tipo||'—'}</span>`;
     return `<tr><td style="color:var(--ok);font-family:'IBM Plex Mono',monospace">${bxStr}</td><td>${r.equip}</td><td style="color:var(--muted)">${r.nos}</td><td style="font-family:'IBM Plex Mono',monospace;font-size:11px">${r.rmNum||'—'}</td><td><span class="fpill">${filNm}</span></td><td>${tipoBadge}</td><td class="ccel" style="max-width:200px;overflow:hidden;text-overflow:ellipsis">${r.item.substring(0,35)}</td></tr>`;
   }).join('');
   document.getElementById('tbl-bx').innerHTML=`<table style="width:100%;border-collapse:collapse">${thead}</table><div class="tbl-scroll-body"><table style="width:100%;border-collapse:collapse"><tbody>${tbodyRows}</tbody></table></div>`;
@@ -5845,7 +6046,7 @@ function toggleTheme(){
   const logoSrc=newTheme==='dark'
     ?'https://gaberoviva-cloud.github.io/LOGO_tradimaq_branca.png'
     :'https://gaberoviva-cloud.github.io/LOGO_tradimaq.png';
-  ['up-logo-img','tb-logo-img'].forEach(id=>{const el=document.getElementById(id);if(el)el.src=logoSrc;});
+  ['up-logo-img','tb-logo-img','side-logo-img'].forEach(id=>{const el=document.getElementById(id);if(el)el.src=logoSrc;});
   if(_osData)renderChartsOS(_osData.dados);
   if(_matData)renderChartsMAT(_matData);
   if(_custoLoaded)renderChartsCusto(_custoData);
@@ -6410,7 +6611,51 @@ function abrirApresentacao(){
   document.getElementById('apres-pb').style.width=(1/_asTot*100)+'%';
   document.getElementById('apres-overlay').classList.add('on');
   document.body.style.overflow='hidden';
+  apresFitSlide();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(apresFitSlide);
 }
+
+/* V4.6.8 · encaixe do slide na tela: mede o conteúdo (layout,
+   sem contar a animação) e escala só se passar da altura/largura
+   úteis. Sem rolagem e sem corte, em qualquer tamanho de janela. */
+function apresFitSlide(){
+  var ov=document.getElementById('apres-overlay');
+  if(!ov||!ov.classList.contains('on'))return;
+  var slide=document.querySelector('#apres-sw .aslide.on,#apres-sw .acover.on');
+  if(!slide)return;
+  slide.style.transform='';
+  var cs=getComputedStyle(slide);
+  var padT=parseFloat(cs.paddingTop)||0,padB=parseFloat(cs.paddingBottom)||0;
+  var padL=parseFloat(cs.paddingLeft)||0,padR=parseFloat(cs.paddingRight)||0;
+  var availH=slide.clientHeight-padT-padB,availW=slide.clientWidth-padL-padR;
+  var top=Infinity,bottom=-Infinity,left=Infinity,right=-Infinity;
+  var medir=function(el){
+    if(!el||el.classList.contains('aslide-foot')||el.classList.contains('acbg'))return;
+    if(getComputedStyle(el).position==='absolute')return;
+    var t=el.offsetTop,b=t+el.offsetHeight,l=el.offsetLeft,r=l+el.offsetWidth;
+    if(el.offsetHeight>0){top=Math.min(top,t);bottom=Math.max(bottom,b);}
+    if(el.offsetWidth>0){left=Math.min(left,l);right=Math.max(right,r);}
+  };
+  if(slide.classList.contains('acover')){
+    var inner=null;
+    Array.prototype.forEach.call(slide.children,function(el){
+      if(!el.classList.contains('acbg')&&!el.classList.contains('aslide-foot'))inner=el;
+    });
+    if(inner)Array.prototype.forEach.call(inner.children,medir);
+    availH=slide.clientHeight-96;availW=slide.clientWidth-40;
+  }else{
+    Array.prototype.forEach.call(slide.children,medir);
+  }
+  if(!isFinite(top)||availH<=0||availW<=0)return;
+  var conteudoH=bottom-top,conteudoW=right-left;
+  var escala=Math.min(1,availH/conteudoH,conteudoW>0?availW/conteudoW:1);
+  if(escala<0.995){
+    slide.style.transformOrigin='center center';
+    slide.style.transform='scale('+Math.max(escala,0.5).toFixed(3)+')';
+  }
+}
+window.addEventListener('resize',apresFitSlide);
+document.addEventListener('fullscreenchange',function(){setTimeout(apresFitSlide,60);});
 function fecharApresentacao(){
   apresStopAuto();
   document.getElementById('apres-overlay').classList.remove('on');
@@ -6429,6 +6674,7 @@ function apresGo(dir){
   document.getElementById('apb-p').disabled=_asCur===0;
   document.getElementById('apb-n').disabled=_asCur===_asTot-1;
   document.getElementById('apres-pb').style.width=((_asCur+1)/_asTot*100)+'%';
+  apresFitSlide();
   if(_asRunning)_asStart=Date.now();
 }
 function apresJmp(i){apresGo(i-_asCur);}
@@ -6583,7 +6829,7 @@ function gerarSlides(){
     +'<div class="acst"><div class="acsv">'+tP+'</div><div class="acsl">Máquinas Paradas</div></div>'
     +'<div class="acst"><div class="acsv">'+pG+'%</div><div class="acsl">% Paradas / Frota</div></div>'
     +'</div>'
-    +'<div style="position:absolute;bottom:40px;right:64px;font-size:11px;color:rgba(var(--sl-fg),.25);">'+hj+'</div>'
+    +'<div style="position:absolute;bottom:40px;right:64px;font-size:11px;color:rgba(var(--sl-fg),.58);">'+hj+'</div>'
     +'</div></div>');
 
   // VISÃO GERAL
@@ -6643,17 +6889,17 @@ function gerarSlides(){
     var mkTable=function(arr){
       return'<table style="width:100%;border-collapse:collapse;">'
         +'<thead><tr style="border-bottom:1px solid rgba(var(--sl-fg),.1);">'
-        +'<th style="padding:5px 8px;font-size:9px;text-align:left;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.3);font-weight:600;">OS</th>'
-        +'<th style="padding:5px 8px;font-size:9px;text-align:left;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.3);font-weight:600;">TAG</th>'
-        +'<th style="padding:5px 8px;font-size:9px;text-align:left;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.3);font-weight:600;">Status</th>'
-        +'<th style="padding:5px 8px;font-size:9px;text-align:right;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.3);font-weight:600;">Dias</th>'
+        +'<th style="padding:5px 8px;font-size:9px;text-align:left;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.64);font-weight:600;">OS</th>'
+        +'<th style="padding:5px 8px;font-size:9px;text-align:left;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.64);font-weight:600;">TAG</th>'
+        +'<th style="padding:5px 8px;font-size:9px;text-align:left;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.64);font-weight:600;">Status</th>'
+        +'<th style="padding:5px 8px;font-size:9px;text-align:right;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.64);font-weight:600;">Dias</th>'
         +'</tr></thead><tbody>'
         +arr.map(function(p){
           var dc=p.dias>60?'#ef4444':p.dias>45?'#f47720':'rgba(var(--sl-fg),.75)';
           return'<tr style="border-bottom:1px solid rgba(var(--sl-fg),.04);">'
-            +'<td style="padding:5px 8px;font-family:monospace;font-size:11px;color:rgba(var(--sl-fg),.4);">'+p.os+'</td>'
+            +'<td style="padding:5px 8px;font-family:monospace;font-size:11px;color:rgba(var(--sl-fg),.72);">'+p.os+'</td>'
             +'<td style="padding:5px 8px;font-size:12px;font-weight:700;color:var(--sl-text);letter-spacing:.01em;">'+p.tag+'</td>'
-            +'<td style="padding:5px 8px;font-size:11px;color:rgba(var(--sl-fg),.45);">'+p.status+'</td>'
+            +'<td style="padding:5px 8px;font-size:11px;color:rgba(var(--sl-fg),.76);">'+p.status+'</td>'
             +'<td style="padding:5px 8px;text-align:right;"><span style="font-family:monospace;font-size:12px;font-weight:800;color:'+dc+';">'+p.dias+'d</span></td>'
             +'</tr>';
         }).join('')
@@ -6694,17 +6940,17 @@ function gerarSlides(){
     var mk45=function(arr){
       return'<table style="width:100%;border-collapse:collapse;">'
         +'<thead><tr style="border-bottom:1px solid rgba(var(--sl-fg),.1);">'
-        +'<th style="padding:5px 8px;font-size:9px;text-align:left;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.3);font-weight:600;">OS</th>'
-        +'<th style="padding:5px 8px;font-size:9px;text-align:left;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.3);font-weight:600;">TAG</th>'
-        +'<th style="padding:5px 8px;font-size:9px;text-align:left;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.3);font-weight:600;">Status</th>'
-        +'<th style="padding:5px 8px;font-size:9px;text-align:right;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.3);font-weight:600;">Dias</th>'
+        +'<th style="padding:5px 8px;font-size:9px;text-align:left;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.64);font-weight:600;">OS</th>'
+        +'<th style="padding:5px 8px;font-size:9px;text-align:left;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.64);font-weight:600;">TAG</th>'
+        +'<th style="padding:5px 8px;font-size:9px;text-align:left;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.64);font-weight:600;">Status</th>'
+        +'<th style="padding:5px 8px;font-size:9px;text-align:right;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.64);font-weight:600;">Dias</th>'
         +'</tr></thead><tbody>'
         +arr.map(function(p){
           var dc=p.dias>90?'#ef4444':p.dias>60?'#f47720':'#eab308';
           return'<tr style="border-bottom:1px solid rgba(var(--sl-fg),.04);">'
-            +'<td style="padding:5px 8px;font-family:monospace;font-size:11px;color:rgba(var(--sl-fg),.4);">'+p.os+'</td>'
+            +'<td style="padding:5px 8px;font-family:monospace;font-size:11px;color:rgba(var(--sl-fg),.72);">'+p.os+'</td>'
             +'<td style="padding:5px 8px;font-size:12px;font-weight:700;color:var(--sl-text);">'+p.tag+'</td>'
-            +'<td style="padding:5px 8px;font-size:11px;color:rgba(var(--sl-fg),.45);">'+p.status+'</td>'
+            +'<td style="padding:5px 8px;font-size:11px;color:rgba(var(--sl-fg),.76);">'+p.status+'</td>'
             +'<td style="padding:5px 8px;text-align:right;"><span style="font-family:monospace;font-size:12px;font-weight:800;color:'+dc+';">'+p.dias+'d</span></td>'
             +'</tr>';
         }).join('')+'</tbody></table>';
@@ -6746,7 +6992,7 @@ function gerarSlides(){
       +'<div class="akpi danger"><div class="akl">Em Atraso</div><div class="akv" style="font-size:28px;">'+overdue.length+'</div></div>'
       +'</div>'
       +'<div style="background:var(--sl-card);border:1px solid rgba(var(--sl-fg),.07);border-radius:12px;padding:14px;">'
-      +'<div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.3);margin-bottom:10px;">Por Filial</div>'
+      +'<div style="font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.64);margin-bottom:10px;">Por Filial</div>'
       +filBars.map(function(f){
         var v=byFilMat[f]||0;
         var pct=maxBar>0?Math.round(v/maxBar*100):0;
@@ -6761,22 +7007,22 @@ function gerarSlides(){
       // Coluna direita: top itens em atraso
       +'<div style="background:var(--sl-card);border:1px solid rgba(239,68,68,.2);border-radius:12px;overflow:hidden;">'
       +'<div style="padding:10px 14px;border-bottom:1px solid rgba(var(--sl-fg),.06);display:flex;justify-content:space-between;align-items:center;">'
-      +'<span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.4);">Top Itens em Atraso</span>'
+      +'<span style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:rgba(var(--sl-fg),.72);">Top Itens em Atraso</span>'
       +'<span style="font-family:monospace;font-size:11px;color:#ef4444;">'+overdue.length+' itens</span>'
       +'</div>'
       +'<table style="width:100%;border-collapse:collapse;">'
       +'<thead><tr style="border-bottom:1px solid rgba(var(--sl-fg),.08);">'
-      +'<th style="padding:5px 8px;font-size:9px;text-align:left;text-transform:uppercase;letter-spacing:.08em;color:rgba(var(--sl-fg),.25);font-weight:600;">Equip.</th>'
-      +'<th style="padding:5px 8px;font-size:9px;text-align:left;text-transform:uppercase;letter-spacing:.08em;color:rgba(var(--sl-fg),.25);font-weight:600;">Item</th>'
-      +'<th style="padding:5px 8px;font-size:9px;text-align:right;text-transform:uppercase;letter-spacing:.08em;color:rgba(var(--sl-fg),.25);font-weight:600;">Atraso</th>'
+      +'<th style="padding:5px 8px;font-size:9px;text-align:left;text-transform:uppercase;letter-spacing:.08em;color:rgba(var(--sl-fg),.58);font-weight:600;">Equip.</th>'
+      +'<th style="padding:5px 8px;font-size:9px;text-align:left;text-transform:uppercase;letter-spacing:.08em;color:rgba(var(--sl-fg),.58);font-weight:600;">Item</th>'
+      +'<th style="padding:5px 8px;font-size:9px;text-align:right;text-transform:uppercase;letter-spacing:.08em;color:rgba(var(--sl-fg),.58);font-weight:600;">Atraso</th>'
       +'</tr></thead><tbody>'
       +(topOverdue.length>0?topOverdue.map(function(i){
         return'<tr style="border-bottom:1px solid rgba(var(--sl-fg),.04);">'
           +'<td style="padding:5px 8px;font-size:11px;font-weight:700;color:var(--sl-text);">'+i.equip+'</td>'
-          +'<td style="padding:5px 8px;font-size:10px;color:rgba(var(--sl-fg),.45);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+i.item.substring(0,28)+'</td>'
+          +'<td style="padding:5px 8px;font-size:10px;color:rgba(var(--sl-fg),.76);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+i.item.substring(0,28)+'</td>'
           +'<td style="padding:5px 8px;text-align:right;font-family:monospace;font-size:12px;font-weight:800;color:#ef4444;">'+i.diasAtraso+'d</td>'
           +'</tr>';
-      }).join(''):'<tr><td colspan="3" style="padding:12px;text-align:center;font-size:11px;color:rgba(var(--sl-fg),.3);">Sem itens em atraso</td></tr>')
+      }).join(''):'<tr><td colspan="3" style="padding:12px;text-align:center;font-size:11px;color:rgba(var(--sl-fg),.64);">Sem itens em atraso</td></tr>')
       +'</tbody></table></div>'
       +'</div>'
       +'</div>');
@@ -6818,7 +7064,7 @@ function gerarSlides(){
     var maxValC=Math.max.apply(null,totalPorMesC.concat([1]));
 
     // ── SLIDE 1: EVOLUÇÃO MENSAL (SVG) ──
-    var W=700,H=260,PAD_L=70,PAD_R=20,PAD_T=20,PAD_B=40;
+    var W=980,H=300,PAD_L=74,PAD_R=24,PAD_T=42,PAD_B=38;
     var CW=W-PAD_L-PAD_R,CH=H-PAD_T-PAD_B;
     var mxC=mesesC.length;
     // V4.6 · projeção dos próximos 3 meses do custo total
@@ -6847,11 +7093,11 @@ function gerarSlides(){
       var y=PAD_T+CH*(1-f); var val=maxValC*f;
       var label=val>=1000?'R$'+(val/1000).toFixed(0)+'k':'R$'+val.toFixed(0);
       gridLinesC+='<line x1="'+PAD_L+'" y1="'+y+'" x2="'+(W-PAD_R)+'" y2="'+y+'" stroke="rgba(var(--sl-fg),.08)" stroke-width="1"/>';
-      gridLinesC+='<text x="'+(PAD_L-6)+'" y="'+(y+4)+'" text-anchor="end" fill="rgba(var(--sl-fg),.35)" font-size="10" font-family="IBM Plex Mono,monospace">'+label+'</text>';
+      gridLinesC+='<text x="'+(PAD_L-6)+'" y="'+(y+4)+'" text-anchor="end" fill="rgba(var(--sl-fg),.78)" font-size="11.5" font-family="IBM Plex Mono,monospace">'+label+'</text>';
     });
     var xLabelsC='';
     mesesC.forEach(function(m,i){
-      xLabelsC+='<text x="'+xpC(i)+'" y="'+(H-8)+'" text-anchor="middle" fill="rgba(var(--sl-fg),.35)" font-size="11" font-family="IBM Plex Sans,sans-serif">'+(MESES_PT[m]||m)+'</text>';
+      xLabelsC+='<text x="'+xpC(i)+'" y="'+(H-8)+'" text-anchor="middle" fill="rgba(var(--sl-fg),.8)" font-size="12.5" font-family="IBM Plex Sans,sans-serif">'+(MESES_PT[m]||m)+'</text>';
     });
     if(projC) projC.forecast.forEach(function(f,i){
       xLabelsC+='<text x="'+xpC(idxUltCompC+1+i)+'" y="'+(H-8)+'" text-anchor="middle" fill="rgba(244,119,32,.85)" font-size="11" font-weight="700" font-family="IBM Plex Sans,sans-serif">'+_projLabelMes(f.x)+'</text>';
@@ -6860,14 +7106,14 @@ function gerarSlides(){
     ufAtivosC.forEach(function(u){
       var col=UF_COLORS[u]||'#f47720';
       var pts=mesesC.map(function(m,i){return xpC(i)+','+ypC(cd.byUF[u].byMonth[m]||0);}).join(' ');
-      linesC+='<polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" opacity=".9"/>';
+      linesC+='<polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity=".95"/>';
       mesesC.forEach(function(m,i){
         var v=cd.byUF[u].byMonth[m]||0;
-        if(v>0)linesC+='<circle cx="'+xpC(i)+'" cy="'+ypC(v)+'" r="4" fill="'+col+'" stroke="#000" stroke-width="1.5"/>';
+        if(v>0)linesC+='<circle cx="'+xpC(i)+'" cy="'+ypC(v)+'" r="3" fill="'+col+'" stroke="#000" stroke-width="1.5"/>';
       });
     });
     var tPtsC=mesesC.map(function(m,i){return xpC(i)+','+ypC(totalPorMesC[i]);}).join(' ');
-    linesC+='<polyline points="'+tPtsC+'" fill="none" stroke="rgba(var(--sl-fg),.3)" stroke-width="1.5" stroke-dasharray="5,4" stroke-linejoin="round"/>';
+    linesC+='<polyline points="'+tPtsC+'" fill="none" stroke="rgba(var(--sl-fg),.64)" stroke-width="1.5" stroke-dasharray="5,4" stroke-linejoin="round"/>';
     if(projC){
       var xSepC=xpC(idxUltCompC);
       linesC+='<line x1="'+xSepC+'" y1="'+PAD_T+'" x2="'+xSepC+'" y2="'+(PAD_T+CH)+'" stroke="rgba(244,119,32,.5)" stroke-width="1" stroke-dasharray="4,4"/>';
@@ -6881,19 +7127,19 @@ function gerarSlides(){
         linesC+='<circle cx="'+xpC(idxUltCompC+1+i)+'" cy="'+ypC(f.valor)+'" r="3.5" fill="#f47720" stroke="#000" stroke-width="1.5"/>';
       });
     }
-    var legendC=''; var legX=PAD_L,legY=PAD_T-4;
+    var legendC=''; var legX=PAD_L,legY=18;
     ufAtivosC.forEach(function(u,i){
-      var col=UF_COLORS[u]||'#f47720'; var lx=legX+i*80;
+      var col=UF_COLORS[u]||'#f47720'; var lx=legX+i*92;
       legendC+='<rect x="'+lx+'" y="'+(legY-8)+'" width="14" height="3" rx="2" fill="'+col+'"/>';
-      legendC+='<text x="'+(lx+18)+'" y="'+legY+'" fill="rgba(var(--sl-fg),.5)" font-size="11" font-family="IBM Plex Sans,sans-serif">'+u+'</text>';
+      legendC+='<text x="'+(lx+18)+'" y="'+legY+'" fill="rgba(var(--sl-fg),.85)" font-size="12.5" font-weight="700" font-family="IBM Plex Sans,sans-serif">'+u+'</text>';
     });
-    var lx2=legX+ufAtivosC.length*80;
-    legendC+='<line x1="'+lx2+'" y1="'+(legY-5)+'" x2="'+(lx2+14)+'" y2="'+(legY-5)+'" stroke="rgba(var(--sl-fg),.3)" stroke-width="1.5" stroke-dasharray="4,3"/>';
-    legendC+='<text x="'+(lx2+18)+'" y="'+legY+'" fill="rgba(var(--sl-fg),.35)" font-size="11" font-family="IBM Plex Sans,sans-serif">Total</text>';
+    var lx2=legX+ufAtivosC.length*92;
+    legendC+='<line x1="'+lx2+'" y1="'+(legY-5)+'" x2="'+(lx2+14)+'" y2="'+(legY-5)+'" stroke="rgba(var(--sl-fg),.64)" stroke-width="1.5" stroke-dasharray="4,3"/>';
+    legendC+='<text x="'+(lx2+18)+'" y="'+legY+'" fill="rgba(var(--sl-fg),.8)" font-size="12.5" font-family="IBM Plex Sans,sans-serif">Total</text>';
     if(projC){
-      var lx3=lx2+80;
+      var lx3=lx2+92;
       legendC+='<line x1="'+lx3+'" y1="'+(legY-5)+'" x2="'+(lx3+14)+'" y2="'+(legY-5)+'" stroke="#f47720" stroke-width="2.5" stroke-dasharray="5,3"/>';
-      legendC+='<text x="'+(lx3+18)+'" y="'+legY+'" fill="rgba(244,119,32,.9)" font-size="11" font-weight="700" font-family="IBM Plex Sans,sans-serif">Projetado</text>';
+      legendC+='<text x="'+(lx3+18)+'" y="'+legY+'" fill="rgba(244,119,32,.9)" font-size="12.5" font-weight="700" font-family="IBM Plex Sans,sans-serif">Projetado</text>';
     }
     var svgC='<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">'+gridLinesC+xLabelsC+linesC+legendC+'</svg>';
     var idxMax=totalPorMesC.indexOf(Math.max.apply(null,totalPorMesC));
@@ -6931,7 +7177,7 @@ function gerarSlides(){
           +'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:11px;color:'+UF_COLORS[u]+';font-weight:700">'+u+'</div>'
           +'<div class="abt"><div class="abf" style="width:'+pct+'%;background:'+UF_COLORS[u]+'"></div></div>'
           +'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:11px;text-align:right;color:'+UF_COLORS[u]+'">'+Math.round(v/cd.totalGeral*100)+'%</div>'
-          +'<div style="font-size:9px;color:rgba(var(--sl-fg),.35);text-align:right">'+curr(v)+'</div></div>';
+          +'<div style="font-size:9px;color:rgba(var(--sl-fg),.68);text-align:right">'+curr(v)+'</div></div>';
       }).join('')+'</div>'
       +'<div class="acard" style="display:flex;flex-direction:column;gap:16px;justify-content:center">'
       +'<div><div class="actit">Total Geral</div><div style="font-family:\'IBM Plex Mono\',monospace;font-size:26px;font-weight:700;color:var(--brand)">'+curr(cd.totalGeral)+'</div></div>'
@@ -6948,12 +7194,12 @@ function gerarSlides(){
         +'<div class="acard aa">'+cd.topEq.map(function(e,i){
           var pct=(e.total/maxEqC*100).toFixed(1);
           var col=UF_COLORS[e.uf]||'#f47720';
-          return'<div style="display:grid;grid-template-columns:22px 30px 100px 1fr 120px;align-items:center;gap:10px;padding:7px 0">'
+          return'<div style="display:grid;grid-template-columns:24px 34px 118px 1fr 132px;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid rgba(var(--sl-fg),.07)">'
             +'<span style="font-size:13px;text-align:center">'+(i===0?'🔴':i===1?'🟠':i===2?'🟡':'·')+'</span>'
-            +'<span style="font-family:\'IBM Plex Mono\',monospace;font-size:11px;color:rgba(var(--sl-fg),.35)">'+(i+1)+'º</span>'
+            +'<span style="font-family:\'IBM Plex Mono\',monospace;font-size:11px;color:rgba(var(--sl-fg),.68)">'+(i+1)+'º</span>'
             +'<div><div style="font-size:12px;font-weight:700;font-family:\'IBM Plex Mono\',monospace">'+e.eq+'</div><span style="font-size:9px;color:'+col+'">'+e.uf+'</span></div>'
             +'<div class="abt"><div class="abf" style="width:'+pct+'%;background:'+col+'"></div></div>'
-            +'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:13px;font-weight:700;color:'+col+';text-align:right">'+curr(e.total)+'</div></div>';
+            +'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:15.5px;font-weight:700;color:'+col+';text-align:right">'+curr(e.total)+'</div></div>';
         }).join('')+'</div></div>');
     }
 
@@ -6971,18 +7217,18 @@ function gerarSlides(){
         var v=kv[1],pct=(v/maxNatC*100).toFixed(1);
         var col=isBat?'#8a7ca8':'#f47720';
         var label=kv[0].length>34?kv[0].substring(0,34)+'…':kv[0];
-        return'<div style="display:grid;grid-template-columns:1fr 90px;align-items:center;gap:10px;padding:6px 0">'
-          +'<div><div style="font-size:11px;font-weight:600;margin-bottom:3px">'+label+(isBat?' 🔋':'')+'</div>'
+        return'<div style="display:grid;grid-template-columns:1fr 104px;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid rgba(var(--sl-fg),.07)">'
+          +'<div><div style="font-size:13px;font-weight:650;margin-bottom:5px;line-height:1.35">'+label+(isBat?' 🔋':'')+'</div>'
           +'<div class="abt"><div class="abf" style="width:'+pct+'%;background:'+col+'"></div></div></div>'
-          +'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:11px;text-align:right;color:'+col+'">'+curr(v)+'</div></div>';
+          +'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:13.5px;font-weight:700;text-align:right;color:'+col+'">'+curr(v)+'</div></div>';
       }).join('')+'</div>'
       +'<div class="acard"><div class="actit">Top 10 Produtos / Itens</div>'
       +(cd.topProd||[]).map(function(e){
         var v=e[1],pct=Math.round(v/cd.totalGeral*100);
         var nm=e[0].length>44?e[0].substring(0,44)+'…':e[0];
         return'<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(var(--sl-fg),.06)">'
-          +'<div><div style="font-size:11px;font-weight:600">'+nm+'</div><div style="font-size:9px;color:rgba(var(--sl-fg),.35)">'+pct+'% do total</div></div>'
-          +'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:12px;font-weight:700;color:var(--brand);white-space:nowrap;margin-left:10px">'+curr(v)+'</div></div>';
+          +'<div><div style="font-size:13px;font-weight:650;line-height:1.35">'+nm+'</div><div style="font-size:11px;color:rgba(var(--sl-fg),.72)">'+pct+'% do total</div></div>'
+          +'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:14.5px;font-weight:700;color:var(--brand);white-space:nowrap;margin-left:12px">'+curr(v)+'</div></div>';
       }).join('')+'</div></div></div>');
   }
 
@@ -7006,15 +7252,15 @@ function gerarSlides(){
     +'<div class="acard" style="border-color:'+cc[sg]+'33'+';">'
     +'<div class="actit">Status Geral</div>'
     +'<div style="font-family:monospace;font-size:38px;font-weight:700;color:'+cc[sg]+';">'+pG+'%</div>'
-    +'<div style="font-size:11px;color:rgba(var(--sl-fg),.3);margin-top:5px;">'+(sg==='ok'?'✅ Dentro da meta':'⚠ Acima da meta '+META+'%')+'<br>'+tP+' paradas de '+tFrota+'</div></div>'
+    +'<div style="font-size:11px;color:rgba(var(--sl-fg),.64);margin-top:5px;">'+(sg==='ok'?'✅ Dentro da meta':'⚠ Acima da meta '+META+'%')+'<br>'+tP+' paradas de '+tFrota+'</div></div>'
     +'<div class="acard" style="border-color:'+(t45>0?'rgba(239,68,68,.3)':'rgba(34,197,94,.3)')+';">'
     +'<div class="actit">OS Críticas</div>'
     +'<div style="font-family:monospace;font-size:38px;font-weight:700;color:'+(t45>0?'#ef4444':'#22c55e')+';">'+t45+'</div>'
-    +'<div style="font-size:11px;color:rgba(var(--sl-fg),.3);margin-top:5px;">OS acima de 45 dias<br>'+tNI+' não iniciadas · '+tOrc+' em orçamento</div></div>'
+    +'<div style="font-size:11px;color:rgba(var(--sl-fg),.64);margin-top:5px;">OS acima de 45 dias<br>'+tNI+' não iniciadas · '+tOrc+' em orçamento</div></div>'
     +(tEnc>0?'<div class="acard" style="border-color:rgba(34,197,94,.3);">'
     +'<div class="actit">Encerráveis</div>'
     +'<div style="font-family:monospace;font-size:38px;font-weight:700;color:#22c55e;">'+tEnc+'</div>'
-    +'<div style="font-size:11px;color:rgba(var(--sl-fg),.3);margin-top:5px;">OS candidatas a encerramento</div></div>':'')
+    +'<div style="font-size:11px;color:rgba(var(--sl-fg),.64);margin-top:5px;">OS candidatas a encerramento</div></div>':'')
     +'</div>'
     +'<div class="adiv aa"></div>'
     +'<div class="aar aa">'
@@ -7030,7 +7276,7 @@ function gerarSlides(){
     +'<div style="font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--brand);margin-bottom:20px;">Obrigado</div>'
     +'<div style="font-size:46px;font-weight:700;letter-spacing:-.035em;line-height:1.05;color:var(--sl-text);text-align:center;margin-bottom:12px;">Obrigado.<br><em style="font-style:normal;color:var(--brand);">Seguimos executando.</em></div>'
     +'<div style="width:36px;height:2px;background:var(--brand);border-radius:2px;margin:18px auto;"></div>'
-    +'<p style="font-size:13px;color:rgba(var(--sl-fg),.4);text-align:center;line-height:1.7;">Equipe de Gestão de Frota · Tradimaq<br><span style="font-size:11px;color:rgba(var(--sl-fg),.25);">MG · SP · GO · ES · PA</span></p>'
+    +'<p style="font-size:13px;color:rgba(var(--sl-fg),.72);text-align:center;line-height:1.7;">Equipe de Gestão de Frota · Tradimaq<br><span style="font-size:11px;color:rgba(var(--sl-fg),.58);">MG · SP · GO · ES · PA</span></p>'
     +'</div></div>');
 
   var _fontes=['OS'];
@@ -7141,6 +7387,16 @@ function gTreinMigrarLinha(r){
 function gMigrarDados(){
   if(!_g)return false;
   let mudou=false;
+  /* ids vão para data-id/onclick: id fora do padrão (JSON editado à
+     mão/importado) ou duplicado ganha id novo — dado preservado */
+  const vistos=new Set();
+  const sanear=lista=>{if(!Array.isArray(lista))return;lista.forEach(r=>{
+    if(!r||typeof r!=='object')return;
+    if(!/^[A-Za-z0-9_-]+$/.test(r.id||'')||vistos.has(r.id)){r.id=gUid();mudou=true;}
+    vistos.add(r.id);
+  });};
+  Object.values(_g.corretivas||{}).forEach(sanear);
+  ['treinamentos','reformas'].forEach(k=>Object.values(_g[k]||{}).forEach(sanear));
   Object.values(_g.reformas||{}).forEach(lista=>{
     if(!Array.isArray(lista))return;
     lista.forEach(r=>{
@@ -7184,7 +7440,7 @@ function gSave(imediato){
   if(imediato){clearTimeout(_gSaveTimer);gravar();}
   else{clearTimeout(_gSaveTimer);_gSaveTimer=setTimeout(gravar,350);}
 }
-function gEsc(v){return String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function gEsc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function gUid(){return 'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function gToast(msg){
   let t=document.getElementById('g-toast');
@@ -7296,11 +7552,11 @@ function gRenameLugar(){
    no painel expansível da linha. A PLANILHA gerada/importada continua
    com todas as colunas, no layout de sempre. */
 const G_CORR_COLS=[
-  {campo:'_chev',label:'',w:38},{campo:'n',label:'Nº',w:48},{campo:'modelo',label:'MODELO',w:132},
-  {campo:'frota',label:'FROTA',w:112},{campo:'chegada',label:'CHEGADA',w:124},
-  {campo:'_dias',label:'DIAS PARADO',w:72},{campo:'os',label:'OS',w:92},
-  {campo:'status',label:'STATUS',w:198},{campo:'previsao',label:'PREVISÃO',w:128},
-  {campo:'_acoes',label:'AÇÕES',w:64}
+  {campo:'_chev',label:'',w:38},{campo:'n',label:'Nº',w:48},{campo:'modelo',label:'MODELO',w:152},
+  {campo:'frota',label:'FROTA',w:104},{campo:'chegada',label:'CHEGADA',w:118},
+  {campo:'_dias',label:'DIAS PARADO',w:78},{campo:'os',label:'OS',w:92},
+  {campo:'status',label:'STATUS',w:188},{campo:'previsao',label:'PREVISÃO',w:122},
+  {campo:'_acoes',label:'AÇÕES',w:76}
 ];
 let _gCorrOpen=new Set();
 function gCorrToggle(id){
@@ -7318,7 +7574,8 @@ function gCorrSortDir(){
   const b=document.getElementById('g-corr-sort-dir'); if(b)b.textContent=_gSort.dir>0?'↑':'↓';
   gRenderCorr();
 }
-function gCorrBusca(v){_gCorrBusca=v;gRenderCorr();}
+let _gCorrBuscaTimer=null;
+function gCorrBusca(v){_gCorrBusca=v;clearTimeout(_gCorrBuscaTimer);_gCorrBuscaTimer=setTimeout(gRenderCorr,120);}
 function gCorrStatusFiltro(v){_gCorrStatus=v;gRenderCorr();}
 function gCorrSort(campo){
   if(campo.startsWith('_')&&campo!=='_dias')return;
@@ -7402,7 +7659,7 @@ function gRenderCorrKPIs(){
     '<div class="g-kpi"><div class="v">'+lista.length+'</div><div class="l">Corretivas · '+gEsc(_g.ui.lugar)+'</div></div>'+
     '<div class="g-kpi bad"><div class="v">'+vencidas+'</div><div class="l">Previsão vencida</div></div>'+
     '<div class="g-kpi warn"><div class="v">'+proximas+'</div><div class="l">Vence em até 7 dias</div></div>'+
-    Object.keys(porStatus).sort().map(s=>'<button class="g-chip'+(_gCorrStatus===s?' on':'')+'" onclick="gCorrStatusFiltro(\''+gEsc(s).replace(/'/g,"\\'")+'\');document.getElementById(\'g-corr-status-filtro\').value=\''+gEsc(s).replace(/'/g,"\\'")+'\'">'+gEsc(s)+' <b>'+porStatus[s]+'</b></button>').join('');
+    Object.keys(porStatus).sort().map(s=>'<button class="g-chip'+(_gCorrStatus===s?' on':'')+'" aria-pressed="'+(_gCorrStatus===s)+'" onclick="gCorrStatusFiltro(\''+gEsc(s).replace(/'/g,"\\'")+'\');document.getElementById(\'g-corr-status-filtro\').value=\''+gEsc(s).replace(/'/g,"\\'")+'\'">'+gEsc(s)+' <b>'+porStatus[s]+'</b></button>').join('');
   const filtro=document.getElementById('g-corr-status-filtro');
   if(filtro){
     const statuses=[...new Set([..._g.statusList,...lista.map(r=>r.status).filter(Boolean)])];
@@ -7434,13 +7691,13 @@ function gRenderCorr(){
     const prevISO=/^\d{4}-\d{2}-\d{2}$/.test(r.previsao||'');
     const dPrev=prevISO?gDiasDesde(r.previsao):null;
     const cls=(dPrev!=null&&dPrev>0?'g-vencida':(dPrev!=null&&dPrev>=-7?'g-proxima':''))+(_gCorrOpen.has(r.id)?' g-open':'');
-    const statuses=[...new Set([..._g.statusList,r.status].filter(Boolean))];
+    const statuses=_g.statusList.includes(r.status)?_g.statusList:[..._g.statusList,r.status].filter(Boolean);
     const inp=(c,extra)=>'<input class="g-cell '+(extra||'')+'" data-id="'+r.id+'" data-campo="'+c+'" value="'+gEsc(r[c])+'" oninput="gCorrEdit(this)" onchange="gCorrEdit(this)">';
     const area=(c,ph)=>'<textarea class="g-cell mono g-auto" rows="1" placeholder="'+ph+'" data-id="'+r.id+'" data-campo="'+c+'" oninput="gCorrEdit(this)" onchange="gCorrEdit(this)">'+gEsc(r[c])+'</textarea>';
     const resumoItens=String(r.itens||'').replace(/\s+/g,' ').trim();
     const sub=(resumoItens?gEsc(resumoItens):'')+((r.caminho||'').trim()?(resumoItens?' · ':'')+'<b>📁 caminho vinculado</b>':'');
     let html='<tr class="'+cls.trim()+'" data-rowid="'+r.id+'">'
-      +'<td class="g-frz g-frz0"><button class="g-chev" aria-expanded="'+_gCorrOpen.has(r.id)+'" title="Abrir/fechar detalhes (RM/RS, OC, itens, vale, caminho)" onclick="gCorrToggle(\''+r.id+'\')">›</button></td>'
+      +'<td class="g-frz g-frz0"><button class="g-chev" aria-label="Abrir ou fechar detalhes da linha" aria-expanded="'+_gCorrOpen.has(r.id)+'" title="Abrir/fechar detalhes (RM/RS, OC, itens, vale, caminho)" onclick="gCorrToggle(\''+r.id+'\')">›</button></td>'
       +'<td class="g-frz g-frz1">'+inp('n','mono')+'</td>'
       +'<td class="g-frz g-frz2">'+inp('modelo')+(sub?'<div class="g-corr-sub" title="'+gEsc(resumoItens)+'">'+sub+'</div>':'')+'</td>'
       +'<td class="g-frz g-frz3">'+inp('frota','mono')+'</td>'
@@ -7453,8 +7710,8 @@ function gRenderCorr(){
       +'<td>'+(prevISO||!r.previsao
         ?'<input class="g-cell '+(dPrev>0?'g-prev-venc':dPrev!=null&&dPrev>=-7?'g-prev-prox':'')+'" type="date" data-id="'+r.id+'" data-campo="previsao" value="'+gEsc(r.previsao)+'" onchange="gCorrEdit(this)">'
         :'<input class="g-cell" data-id="'+r.id+'" data-campo="previsao" value="'+gEsc(r.previsao)+'" title="Texto livre vindo da planilha. Apague e recarregue a aba para usar o calendário." oninput="gCorrEdit(this)">')+'</td>'
-      +'<td><div class="g-rowacts"><button class="g-iconbtn" title="Duplicar linha" onclick="gCorrDup(\''+r.id+'\')">⧉</button>'
-        +'<button class="g-iconbtn" title="Excluir linha" onclick="gCorrDel(\''+r.id+'\')">🗑</button></div></td></tr>';
+      +'<td><div class="g-rowacts"><button class="g-iconbtn" title="Duplicar linha" aria-label="Duplicar linha" onclick="gCorrDup(\''+r.id+'\')">⧉</button>'
+        +'<button class="g-iconbtn" title="Excluir linha" aria-label="Excluir linha" onclick="gCorrDel(\''+r.id+'\')">🗑</button></div></td></tr>';
     if(_gCorrOpen.has(r.id)){
       html+='<tr class="g-det" data-detid="'+r.id+'"><td colspan="10">'
         +'<div class="g-det-head"><b>'+gEsc(r.frota||'Sem frota')+(r.modelo?' · '+gEsc(r.modelo):'')+'</b>'
@@ -7466,8 +7723,8 @@ function gRenderCorr(){
         +'<div class="g-det-field wide"><label>Itens / problemas</label>'+area('itens','O que precisa ser feito nesta máquina…')+'</div>'
         +'<div class="g-det-field full"><label>Caminho (pasta / link da corretiva)</label>'
         +'<div class="g-path"><textarea class="g-cell mono g-auto" rows="1" placeholder="Vincular pasta/link… (\\\\servidor\\pasta\\… ou https://…)" data-id="'+r.id+'" data-campo="caminho" oninput="gCorrEdit(this)" onchange="gCorrEdit(this)">'+gEsc(r.caminho)+'</textarea>'
-        +'<button class="g-iconbtn" title="Abrir link / copiar caminho" onclick="gAbrirCaminho(\''+r.id+'\')">↗</button>'
-        +'<button class="g-iconbtn" title="Copiar caminho" onclick="gCopiarCaminho(\''+r.id+'\')">⧉</button></div>'
+        +'<button class="g-iconbtn" title="Abrir link / copiar caminho" aria-label="Abrir link ou copiar caminho" onclick="gAbrirCaminho(\''+r.id+'\')">↗</button>'
+        +'<button class="g-iconbtn" title="Copiar caminho" aria-label="Copiar caminho" onclick="gCopiarCaminho(\''+r.id+'\')">⧉</button></div>'
         +'<div class="g-path-hint">Link http(s) abre em nova aba; caminho de rede/PC é copiado para colar no Explorer (Win+E → Ctrl+V → Enter).</div></div>'
         +'</div></td></tr>';
     }
@@ -7479,10 +7736,18 @@ function gRenderCorr(){
     +G_CORR_COLS.map(c=>'<th class="'+(frz[c.campo]||'').trim()+'" '+(c.campo.startsWith('_')&&c.campo!=='_dias'?'':'onclick="gCorrSort(\''+c.campo+'\')" title="Clique para ordenar"')+'>'+c.label+(_gSort.campo===c.campo?(_gSort.dir>0?' ▲':' ▼'):'')+'</th>').join('')
     +'</tr></thead><tbody>'+(linhas||'<tr><td colspan="10"><div class="g-empty">Nada encontrado com esse filtro/busca.</div></td></tr>')+'</tbody></table>';
   wrap.scrollLeft=scrollL;wrap.scrollTop=scrollT;
+  const cnt=document.getElementById('g-corr-count');
+  if(cnt){const total=gCorrList(_g.ui.lugar).length;cnt.textContent=lista.length===total?total+' corretiva(s)':'Mostrando '+lista.length+' de '+total;}
   gAutoGrowAll(wrap);
 }
 
 /* ══ AGENDA ══ */
+function gAgendaHoje(){
+  gLoad();const h=new Date();
+  _g.ui.ano=h.getFullYear();_g.ui.mes=h.getMonth()+1;gSave();
+  const wrap=document.getElementById('g-ag-wrap'); if(wrap)wrap.scrollLeft=0;
+  gRenderControls();gRenderAgenda();
+}
 function gAgendaAddTech(){
   const m=gAgendaMes(_g.ui.lugar,_g.ui.ano,_g.ui.mes);
   const nome=(prompt('Nome do técnico (ex.: NOME - GENIE):')||'').trim().toUpperCase();
@@ -7525,9 +7790,9 @@ function gAgendaEdit(el){
    enquanto a célula está em edição; ao sair, volta ao padrão. */
 function gAgendaGrow(el){
   if(document.activeElement!==el){gAgendaCenter(el);return;}
-  el.style.paddingTop='5px';
-  el.style.height='57px';
-  el.style.height=Math.max(57,el.scrollHeight+2)+'px';
+  el.style.paddingTop='4px';
+  el.style.height='50px';
+  el.style.height=Math.max(50,el.scrollHeight+2)+'px';
   gAgendaCenter(el);
 }
 function gAgendaBlur(el){
@@ -7536,15 +7801,40 @@ function gAgendaBlur(el){
   gAgendaCenter(el);
   if(!_gAgFill){const td=el.closest('td');if(td)td.classList.remove('g-ag-selected');}
 }
-/* V4.6.4 · texto centralizado na célula (horizontal no CSS;
-   vertical aqui: respiro superior calculado p/ o bloco de texto
-   ficar no meio dos 57px — na leitura e na edição) */
+/* V4.6.9 · opção de centralizar o texto da Agenda (print no
+   grupo): nasce ligado; preferência em chave própria, sem tocar
+   no dado salvo. Vertical de verdade: mede o conteúdo com a
+   altura zerada (scrollHeight com altura fixa nunca é menor que
+   a caixa — era por isso que o texto ficava colado no topo). */
+const G_AG_CENTER_KEY='tradimaq_agenda_center';
+function gAgendaCenterOn(){
+  try{return localStorage.getItem(G_AG_CENTER_KEY)!=='0';}catch(e){return true;}
+}
+function gAgendaApplyCenter(){
+  const on=gAgendaCenterOn();
+  const wrap=document.getElementById('g-ag-wrap');
+  if(wrap)wrap.classList.toggle('g-ag-left',!on);
+  const btn=document.getElementById('g-ag-center-btn');
+  if(btn)btn.setAttribute('aria-pressed',on?'true':'false');
+  if(wrap)wrap.querySelectorAll('textarea.g-ag-cell').forEach(gAgendaCenter);
+}
+function gAgendaToggleCenter(){
+  const on=!gAgendaCenterOn();
+  try{localStorage.setItem(G_AG_CENTER_KEY,on?'1':'0');}catch(e){}
+  gAgendaApplyCenter();
+  gToast(on?'⇔ Texto centralizado na célula':'Texto à esquerda, como antes');
+}
 function gAgendaCenter(el){
   if(!el)return;
-  el.style.paddingTop='5px';
-  const h=el.clientHeight||57;
-  const extra=Math.max(0,Math.floor((h-el.scrollHeight)/2));
-  if(extra)el.style.paddingTop=(5+extra)+'px';
+  if(!gAgendaCenterOn()){el.style.paddingTop='4px';return;}
+  const box=el.clientHeight||50;
+  const hAntes=el.style.height;
+  el.style.paddingTop='4px';
+  el.style.height='0px';
+  const texto=Math.max(0,el.scrollHeight-8); /* desconta padding 4+4 */
+  el.style.height=hAntes;
+  const extra=Math.max(0,Math.floor((box-texto)/2));
+  el.style.paddingTop=Math.max(4,extra)+'px';
 }
 function gAgendaFocus(el){
   document.querySelectorAll('#g-ag-wrap td.g-ag-selected').forEach(td=>td.classList.remove('g-ag-selected'));
@@ -7718,6 +8008,7 @@ function gRenderAgenda(){
   }
   if(!m.tecnicos.length){
     wrap.innerHTML='<div class="g-empty"><b>Agenda de '+G_MESES_NOME[mes-1]+'/'+ano+' ('+gEsc(_g.ui.lugar)+') vazia.</b><br>Primeira vez? Clique em <b>⬆ Importar agenda</b> e escolha a sua planilha atual (ex.: AGENDA_'+gEsc(_g.ui.lugar)+'_'+ano+'.xlsx) — os 12 meses entram de uma vez.<br>Ou clique em <b>＋ Técnico</b> para montar a grade na mão.</div>';
+    gAgendaApplyCenter();
     return;
   }
   const body=m.tecnicos.map((nome,ti)=>{
@@ -7736,7 +8027,7 @@ function gRenderAgenda(){
     return rows;
   }).join('');
   wrap.innerHTML='<table class="g-table g-agenda"><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>';
-  wrap.querySelectorAll('textarea.g-ag-cell').forEach(gAgendaCenter);
+  gAgendaApplyCenter();
   wrap.scrollLeft=scrollL;wrap.scrollTop=scrollT;
   if(ehMesAtual&&!scrollL){
     const th=wrap.querySelector('th.g-hoje');
@@ -8304,10 +8595,10 @@ function gSlidesGestao(){
         +'<div class="acard"><div class="actit">Por filial (realizados / total · pessoas)</div>'
         +filiaisT.map(([f,v])=>barra(f,v.real,Math.max(...filiaisT.map(x=>x[1].total),1),'#f47720',v.real+' / '+v.total+' · '+v.pessoas+'p')).join('')+'</div>'
         +'<div class="acard"><div class="actit">Modelos mais treinados (pessoas)</div>'
-        +(modelos.length?modelos.map(([mo,v])=>barra(mo,v.qtd,Math.max(modelos[0][1].qtd,1),'#2f6fb2',v.qtd+' pessoas · '+v.vezes+'x')).join(''):'<div style="font-size:12px;color:rgba(var(--sl-fg),.45)">Modelos não preenchidos nos lançamentos realizados.</div>')
+        +(modelos.length?modelos.map(([mo,v])=>barra(mo,v.qtd,Math.max(modelos[0][1].qtd,1),'#2f6fb2',v.qtd+' pessoas · '+v.vezes+'x')).join(''):'<div style="font-size:12px;color:rgba(var(--sl-fg),.76)">Modelos não preenchidos nos lançamentos realizados.</div>')
         +'</div></div>'
       :'<div class="acard aa" style="text-align:center;padding:28px"><div style="font-size:14px;font-weight:700">Nenhum treinamento lançado em '+ano+'.</div>'
-        +'<div style="font-size:12px;color:rgba(var(--sl-fg),.45);margin-top:6px">Lance na aba Treinamentos da gestão (cliente, data, qtd. de treinados e modelo) e este slide passa a mostrar pessoas, clientes e modelos automaticamente.</div></div>')
+        +'<div style="font-size:12px;color:rgba(var(--sl-fg),.76);margin-top:6px">Lance na aba Treinamentos da gestão (cliente, data, qtd. de treinados e modelo) e este slide passa a mostrar pessoas, clientes e modelos automaticamente.</div></div>')
     +'</div>';
   /* REFORMAS (programada · em execução · terminada + categoria) */
   const programadas=ref.filter(r=>gNorm(r.status)==='PROGRAMADA');
@@ -8353,13 +8644,13 @@ function gSlidesGestao(){
             const venc=/^\d{4}-\d{2}-\d{2}$/.test(r.previsao||'')&&r.previsao<hoje;
             return '<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(var(--sl-fg),.06)">'
               +'<div><div style="font-size:12.5px;font-weight:700">'+esc(r.frota||'—')+(r.modelo?' · '+esc(r.modelo):'')+'</div>'
-              +'<div style="font-size:10.5px;color:rgba(var(--sl-fg),.45)">'+esc(r.filial||'—')+' · '+esc(r.status||'—')+(r.categoria?' · '+esc(r.categoria):'')+(gModNum(r.pct)!==''?' · '+gModNum(r.pct)+'% concluído':'')+'</div></div>'
+              +'<div style="font-size:10.5px;color:rgba(var(--sl-fg),.76)">'+esc(r.filial||'—')+' · '+esc(r.status||'—')+(r.categoria?' · '+esc(r.categoria):'')+(gModNum(r.pct)!==''?' · '+gModNum(r.pct)+'% concluído':'')+'</div></div>'
               +'<div style="font-family:\'IBM Plex Mono\',monospace;font-size:12px;font-weight:700;color:'+(venc?'#ef4444':'rgba(var(--sl-fg),.75)')+'">'+esc(gSlideDataBR(r.previsao))+(venc?' ⚠':'')+'</div></div>';
           }).join('')
-          :'<div style="font-size:12px;color:rgba(var(--sl-fg),.45)">Nenhuma reforma programada ou em execução.</div>')
+          :'<div style="font-size:12px;color:rgba(var(--sl-fg),.76)">Nenhuma reforma programada ou em execução.</div>')
         +'</div></div>'
       :'<div class="acard aa" style="text-align:center;padding:28px"><div style="font-size:14px;font-weight:700">Nenhuma reforma lançada em '+ano+'.</div>'
-        +'<div style="font-size:12px;color:rgba(var(--sl-fg),.45);margin-top:6px">Lance na aba Reformas da gestão e este slide passa a mostrar programadas, em execução, terminadas, categorias e próximas entregas automaticamente.</div></div>')
+        +'<div style="font-size:12px;color:rgba(var(--sl-fg),.76);margin-top:6px">Lance na aba Reformas da gestão e este slide passa a mostrar programadas, em execução, terminadas, categorias e próximas entregas automaticamente.</div></div>')
     +'</div>';
   return [slideTrein,slideRef];
 }
@@ -8384,7 +8675,7 @@ function gSlidesSomenteGestao(){
     +'<div class="acst"><div class="acsv">'+realizados.toLocaleString('pt-BR')+'</div><div class="acsl">Pessoas Treinadas</div></div>'
     +'<div class="acst"><div class="acsv">'+andamento+'</div><div class="acsl">Reformas em Execução</div></div>'
     +'</div>'
-    +'<div style="position:absolute;bottom:40px;right:64px;font-size:11px;color:rgba(var(--sl-fg),.25);">'+hj+'</div>'
+    +'<div style="position:absolute;bottom:40px;right:64px;font-size:11px;color:rgba(var(--sl-fg),.58);">'+hj+'</div>'
     +'</div></div>');
   gSlidesGestao().forEach(s=>slides.push(s));
   slides.push('<div class="acover"><div class="acbg"></div>'
@@ -8392,7 +8683,7 @@ function gSlidesSomenteGestao(){
     +'<div style="font-size:10px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--brand);margin-bottom:20px;">Obrigado</div>'
     +'<div style="font-size:46px;font-weight:700;letter-spacing:-.035em;line-height:1.05;color:var(--sl-text);text-align:center;margin-bottom:12px;">Obrigado.<br><em style="font-style:normal;color:var(--brand);">Seguimos executando.</em></div>'
     +'<div style="width:36px;height:2px;background:var(--brand);border-radius:2px;margin:18px auto;"></div>'
-    +'<p style="font-size:13px;color:rgba(var(--sl-fg),.4);text-align:center;line-height:1.7;">Equipe de Gestão de Frota · Tradimaq<br><span style="font-size:11px;color:rgba(var(--sl-fg),.25);">MG · SP · GO · ES · PA</span></p>'
+    +'<p style="font-size:13px;color:rgba(var(--sl-fg),.72);text-align:center;line-height:1.7;">Equipe de Gestão de Frota · Tradimaq<br><span style="font-size:11px;color:rgba(var(--sl-fg),.58);">MG · SP · GO · ES · PA</span></p>'
     +'</div></div>');
   return slides.map(function(html,i){
     var rodape='<div class="aslide-foot"><span>Tradimaq · Gestão de Manutenção · Fontes: Gestão do dashboard (treinamentos/reformas)</span><span>'+hj+' · '+(i+1)+' / '+slides.length+'</span></div>';
