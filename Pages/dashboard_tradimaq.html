@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  TRADIMAQ · DASHBOARD GERAL V4.6.10 GESTÃO (Corretivas + Agenda + Treinamentos + Reformas) · base V3.1 Executivo AMOLED
+  TRADIMAQ · DASHBOARD GERAL V4.6.11 GESTÃO (Corretivas + Agenda + Treinamentos + Reformas) · base V3.1 Executivo AMOLED
   Revisão visual e de apresentação (todas as funções da V2 preservadas):
   - Design system executivo: IBM Plex Sans/Mono, grafite/marinho + laranja Tradimaq #f47720,
     cores semânticas só para status, hierarquia e tamanhos mínimos legíveis.
@@ -11,6 +11,11 @@
   - Impressão/PDF executivo (Ctrl+P), acessibilidade (foco, aria, reduced-motion)
     e responsivo para notebook e celular.
   - IDs, handlers, parsing, chaves localStorage, histórico JSON e exportações intactos.
+  V4.6.11: Agenda — centro vertical de verdade (a conta antiga
+  media rows=3 e o texto ficava no topo; agora mede o texto num
+  espelho e preenche a célula inteira) + sem scroll vertical
+  interno (todos os funcionários à mostra, coluna 176px sem
+  encolher; rola só os dias na horizontal). Salvamento intacto.
   V4.6.10: Agenda — texto bem no meio da célula, nos dois
   eixos (horizontal + vertical, respiro simétrico medido sem
   padding; recentra ao renderizar, ao redimensionar e quando a
@@ -115,7 +120,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dashboard Geral V4.6.10 Gestão — Tradimaq</title>
+<title>Dashboard Geral V4.6.11 Gestão — Tradimaq</title>
 <link rel="icon" href="https://gaberoviva-cloud.github.io/Data/5202113.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2386,6 +2391,28 @@ textarea.g-auto{resize:none;overflow:hidden;line-height:1.45}
 .g-tech-name{display:block;text-align:center;line-height:1.25;resize:none;overflow:hidden;overflow-wrap:break-word;word-break:normal;white-space:normal;min-height:34px}
 .g-tech-acts{justify-content:center}
 @media print{.g-agenda td.g-tech{position:static}}
+
+/* ══ V4.6.11 · Agenda: centro vertical real + sem scroll interno ══
+   Foto 23/12: texto colado no topo da célula alta. Causa: a conta
+   da V4.6.10 media scrollHeight com rows=3 — o textarea devolve
+   altura de 3 linhas mesmo com 1 linha de texto, o respiro saía
+   ~3px. Agora o JS mede o texto num espelho (altura pura das
+   linhas reais) e o textarea preenche a célula inteira (td sem
+   padding), respiro simétrico sobre a altura real da célula.
+   Scroll: some o vertical interno do wrap (max-height fora,
+   overflow-y hidden) — todos os funcionários aparecem de uma
+   vez, sem encolher coluna (176px) nem nome; a página rola se
+   precisar e os dias rolam na horizontal (31 dias não cabem).
+   Chrome da Agenda enxuto p/ a grade nascer mais alto. */
+.dash-body:has(#tab-agenda.active){padding:10px 16px 18px}
+#tab-agenda .g-head{margin-bottom:6px}
+#tab-agenda .g-title{font-size:24px}
+#tab-agenda .g-bar{padding:6px 10px;margin-bottom:6px}
+#g-ag-wrap{max-height:none;min-height:0;overflow-x:auto;overflow-y:hidden}
+.g-agenda td:not(.g-tech){padding:0;height:58px;vertical-align:middle}
+#g-ag-wrap .g-ag-cell{height:58px;min-height:58px;text-align:center}
+#g-ag-wrap.g-ag-left .g-ag-cell{text-align:left}
+@media print{#g-ag-wrap{overflow:visible}}
 </style>
 <!-- Fallback vazio: o histórico oficial é carregado do JSON em nuvem -->
 </head>
@@ -2522,7 +2549,7 @@ textarea.g-auto{resize:none;overflow:hidden;line-height:1.45}
     <div class="side-sec">Ferramentas</div>
     <a class="side-link" href="https://gaberoviva-cloud.github.io/Pages/central_preventivas_tradimaq.html" target="_blank" rel="noopener noreferrer" title="Abrir a Central de Preventivas em nova aba"><span class="side-ico">🗂️</span><span class="side-lbl">Preventivas</span><span class="side-ext">↗</span></a>
     <a class="side-link" href="https://gaberoviva-cloud.github.io/Pages/Gerenciador_PDF.html" target="_blank" rel="noopener noreferrer" title="Abrir o Gerenciador de PDFs (Documentos) em nova aba"><span class="side-ico">📄</span><span class="side-lbl">Documentos</span><span class="side-ext">↗</span></a>
-    <div class="side-foot">V4.6.10 Gestão<br>Preventivas e Documentos abrem em nova aba, sem perder o dashboard.</div>
+    <div class="side-foot">V4.6.11 Gestão<br>Preventivas e Documentos abrem em nova aba, sem perder o dashboard.</div>
     <button class="side-toggle" id="side-toggle-btn" onclick="sideToggle()" title="Recolher/expandir o menu" aria-label="Recolher ou expandir o menu lateral"><span class="side-ico" id="side-toggle-ico">⟨</span><span class="side-lbl">Recolher menu</span></button>
   </aside>
   <div id="side-backdrop" onclick="sideFecharGaveta()" aria-hidden="true"></div>
@@ -7894,16 +7921,44 @@ function gAgendaToggleCenter(){
   gAgendaApplyCenter();
   gToast(on?'⇔ Texto bem no meio da célula':'Texto à esquerda/topo, como antes');
 }
+/* V4.6.11 · mede a altura pura do texto num espelho: scrollHeight
+   do textarea com rows=3 devolve 3 linhas mesmo com 1 linha de
+   texto (era o bug da foto: respiro ~3px, texto no topo). */
+let _gAgMirror=null;
+function gAgendaTextoH(el){
+  if(!_gAgMirror){
+    _gAgMirror=document.createElement('div');
+    _gAgMirror.setAttribute('aria-hidden','true');
+    _gAgMirror.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;text-align:center';
+    document.body.appendChild(_gAgMirror);
+  }
+  const cs=getComputedStyle(el);
+  _gAgMirror.style.font=cs.font;
+  _gAgMirror.style.lineHeight=cs.lineHeight;
+  _gAgMirror.style.letterSpacing=cs.letterSpacing;
+  /* largura útil do texto: célula menos padding lateral (6+6) e bordas */
+  _gAgMirror.style.width=Math.max(40,el.clientWidth-14)+'px';
+  _gAgMirror.textContent=el.value||'\u00a0';
+  return _gAgMirror.scrollHeight;
+}
 function gAgendaCenter(el){
   if(!el)return;
-  if(!gAgendaCenterOn()){el.style.paddingTop='4px';el.style.paddingBottom='4px';return;}
-  const hAntes=el.style.height;
-  el.style.paddingTop='0px';el.style.paddingBottom='0px';
-  el.style.height='0px';
-  const texto=el.scrollHeight; /* só as linhas, sem padding */
-  el.style.height=hAntes;
-  const caixa=el.clientHeight||48;
-  const respiro=Math.max(2,Math.round((caixa-texto)/2));
+  const td=el.closest('td');
+  const caixa=(td&&td.clientHeight)||el.clientHeight||58;
+  if(!gAgendaCenterOn()){
+    el.style.height=caixa+'px';
+    el.style.paddingTop='4px';el.style.paddingBottom='4px';
+    return;
+  }
+  const texto=gAgendaTextoH(el);
+  if(document.activeElement===el&&texto>caixa-10){
+    /* editando texto maior que a célula: cresce, sem cortar */
+    el.style.height=(texto+12)+'px';
+    el.style.paddingTop='4px';el.style.paddingBottom='4px';
+    return;
+  }
+  el.style.height=caixa+'px'; /* preenche a célula inteira */
+  const respiro=Math.max(2,Math.round((caixa-2-texto)/2));
   el.style.paddingTop=respiro+'px';
   el.style.paddingBottom=respiro+'px';
 }
