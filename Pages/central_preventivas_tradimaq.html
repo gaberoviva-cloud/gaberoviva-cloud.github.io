@@ -362,7 +362,7 @@ tbody tr:hover td{background:rgba(255,255,255,.02)}
 
 <main>
   <section id="view-programacao" class="view hidden">
-    <div class="searchline"><input id="buscaProg" type="text" placeholder="Buscar frota, série, modelo, submodelo..." oninput="renderProgramacao()"></div>
+    <div class="searchline"><input id="buscaProg" type="text" placeholder="Buscar frota, série, modelo, submodelo..." oninput="renderProgramacao()"><button id="btnExcelMensal" class="btn btn-primary" onclick="exportarExcelMensalGestao(this)" title="Gera um Excel de gestão com uma aba por mês, no estilo da planilha mensal: equipamento, modelo, OS, RM, plano, cliente, executante, status e óleos">▦ Excel mensal (gestão)</button></div>
     <div id="programacao"></div>
   </section>
 
@@ -1946,6 +1946,140 @@ function exportarExcelCompleto(){
 }
 function exportarMateriaisExcel(){const rows=rowsMateriaisExcel(true);if(!rows.length){alert('Não há materiais para os filtros selecionados.');return;}const wb=XLSX.utils.book_new(),ws=prepararSheet(XLSX.utils.json_to_sheet(rows),[12,14,8,22,18,24,54,12,12,12]);XLSX.utils.book_append_sheet(wb,ws,'Materiais');XLSX.writeFile(wb,`previsao_materiais_${new Date().toISOString().slice(0,10)}.xlsx`);toast('Excel de materiais gerado com AutoFiltro.');}
 
+/* ═══ EXCEL MENSAL DE GESTÃO (aba Programação) ═══
+   Uma aba por mês no estilo da planilha mensal de gestão:
+   EQUIPAMENTO | MODELO | OS | RM | PLANO | CLIENTE | EXECUTANTE | STATUS + ÓLEOS.
+   OS/RM/CLIENTE/EXECUTANTE/STATUS saem em branco para preencher na gestão
+   (a Central não tem esses dados); óleos vêm dos materiais do plano da revisão.
+   ExcelJS é carregado só ao clicar (formatação, congelamento e validação);
+   o Excel completo existente continua no SheetJS de sempre. */
+const OLEOS_GESTAO=[
+  {nome:"15W40",codigos:["3.04.00000000128","3.04.00000000136"],padrao:/15W\s?40/},
+  {nome:"80W90",codigos:["3.04.00000000134","3.04.00000000138"],padrao:/80W\s?90/},
+  {nome:"46 (26,43)",codigos:["3.04.00000000142","3.04.00000000135"],padrao:/HIDRAULICO.*\b46\b|TELLUS.*\b46\b/}
+];
+function oleosDoEventoGestao(e){
+  const out=[0,0,0];
+  itensPlano(e,e.tipo,"material").forEach(it=>{
+    const cod=String(it.codigo||"").trim(),desc=String(it.descricao||"").toUpperCase();
+    const idx=OLEOS_GESTAO.findIndex(o=>o.codigos.includes(cod)||o.padrao.test(desc));
+    if(idx>=0)out[idx]+=Number(it.qtd)||0;
+  });
+  return out;
+}
+function modeloGestao(e){
+  const m=String(e.modelo||"").trim(),s=String(e.submodelo||"").trim();
+  return s&&!m.toUpperCase().includes(s.toUpperCase())?`${m} - ${s}`:m;
+}
+function nomeArquivoSeguroGestao(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-zA-Z0-9]+/g,"_").replace(/^_+|_+$/g,"").toLowerCase();}
+function montarWorkbookMensalGestao(dados,ExcelJS){
+  const wb=new ExcelJS.Workbook();
+  wb.creator="Central de Preventivas Tradimaq";
+  const meses={};dados.forEach(e=>{const k=monthKey(e.m,e.ano);(meses[k]=meses[k]||[]).push(e);});
+  const laranja="FFFF972F",laranjaOleo="FFFF9013";
+  const borda={style:"thin",color:{argb:"FFD9D9D9"}};
+  const bordas={top:borda,bottom:borda,left:borda,right:borda};
+  const fillLaranja={type:"pattern",pattern:"solid",fgColor:{argb:laranja}};
+  const fillOleo={type:"pattern",pattern:"solid",fgColor:{argb:laranjaOleo}};
+  const fillTotal={type:"pattern",pattern:"solid",fgColor:{argb:"FFFFF2E5"}};
+  Object.keys(meses).sort().forEach(k=>{
+    const arr=meses[k].slice().sort((a,b)=>String(a.filial).localeCompare(String(b.filial),"pt-BR")||String(a.frota).localeCompare(String(b.frota),"pt-BR",{numeric:true}));
+    const ref=arr[0],filiais=[...new Set(arr.map(e=>e.filial).filter(Boolean))];
+    const local=filiais.length===1?(filialInfo(filiais[0]).local||filiais[0]):"GERAL";
+    const ws=wb.addWorksheet(`${MA[ref.m-1].toUpperCase()} ${ref.ano}`,{views:[{showGridLines:false,state:"frozen",ySplit:3}]});
+    ws.columns=[20,39,11,14,10,42,21,11,3,13,13,13,3,24,4,10].map(width=>({width}));
+    ws.mergeCells("A1:H2");ws.mergeCells("J1:L2");ws.mergeCells("N1:P1");ws.mergeCells("N2:P2");
+    const titulo=ws.getCell("A1");
+    titulo.value=`PREVENTIVAS ${local} - ${String(ref.mf||MF[ref.m-1]).toUpperCase()}/${ref.ano}`;
+    titulo.font={name:"Calibri",size:20,bold:true,color:{argb:"FFFFFFFF"}};titulo.fill=fillLaranja;titulo.alignment={vertical:"middle"};
+    const oleosTitulo=ws.getCell("J1");
+    oleosTitulo.value="ÓLEOS";oleosTitulo.font={name:"Calibri",size:16,bold:true,color:{argb:"FFFFFFFF"}};oleosTitulo.fill=fillOleo;oleosTitulo.alignment={horizontal:"center",vertical:"middle"};
+    const resumoTitulo=ws.getCell("N1");
+    resumoTitulo.value="RESUMO";resumoTitulo.font={name:"Calibri",size:14,bold:true,color:{argb:"FFFFFFFF"}};resumoTitulo.fill=fillOleo;resumoTitulo.alignment={horizontal:"center",vertical:"middle"};
+    const legenda=ws.getCell("N2");
+    legenda.value="Z = Executada · E = Programada · Y = Pendente";
+    legenda.font={name:"Calibri",size:10,italic:true};legenda.alignment={horizontal:"center",vertical:"middle",wrapText:true};
+    ws.getRow(1).height=26;ws.getRow(2).height=20;ws.getRow(3).height=30;
+    const cabecalho=["EQUIPAMENTO","MODELO","OS","RM","PLANO","CLIENTE","EXECUTANTE","STATUS",null,...OLEOS_GESTAO.map(o=>o.nome)];
+    cabecalho.forEach((v,i)=>{
+      if(v==null)return;const c=ws.getCell(3,i+1);c.value=v;
+      c.font={name:"Calibri",size:12,bold:true,color:{argb:"FFFFFFFF"}};
+      c.fill=i>=9?fillOleo:fillLaranja;c.border=bordas;
+      c.alignment={horizontal:i>=9?"center":"left",vertical:"middle",wrapText:true};
+    });
+    arr.forEach((e,idx)=>{
+      const r=4+idx,oleos=oleosDoEventoGestao(e);
+      const valores=[e.frota,modeloGestao(e),null,null,Number(e.tipo)||e.tipo,null,null,null,null,...oleos];
+      valores.forEach((v,i)=>{
+        if(i===8)return;const c=ws.getCell(r,i+1);c.value=v;c.border=bordas;
+        c.font={name:"Calibri",size:11};
+        c.alignment={horizontal:[2,3,4,7,9,10,11].includes(i)?"center":"left",vertical:"middle",wrapText:true};
+        if(i>=9)c.numFmt="0.00";
+      });
+    });
+    const primeira=4,ultima=3+arr.length,linhaTotal=ultima+1;
+    ws.getCell(linhaTotal,1).value="TOTAL";
+    ws.getCell(linhaTotal,8).value={formula:`COUNTA(A${primeira}:A${ultima})`};
+    ["J","K","L"].forEach((col,i)=>{ws.getCell(linhaTotal,10+i).value={formula:`SUM(${col}${primeira}:${col}${ultima})`};});
+    for(let i=0;i<12;i++){
+      if(i===8)continue;const c=ws.getCell(linhaTotal,i+1);
+      c.font={name:"Calibri",size:11,bold:true};c.fill=fillTotal;c.border=bordas;
+      c.alignment={horizontal:[7,9,10,11].includes(i)?"center":"left",vertical:"middle"};
+      if(i>=9)c.numFmt="0.00";
+    }
+    const resumo=[
+      ["EXECUTADAS (Z)",`COUNTIF(H${primeira}:H${ultima},"Z")`],
+      ["PROGRAMADAS (E)",`COUNTIF(H${primeira}:H${ultima},"E")`],
+      ["PENDENTES (Y)",`COUNTIF(H${primeira}:H${ultima},"Y")`],
+      ["SEM STATUS",`COUNTBLANK(H${primeira}:H${ultima})`],
+      ["TOTAL",`COUNTA(A${primeira}:A${ultima})`]
+    ];
+    resumo.forEach(([rotulo,formula],i)=>{
+      const r=3+i;ws.mergeCells(r,14,r,15);
+      const a=ws.getCell(r,14);a.value=rotulo;a.font={name:"Calibri",size:11,bold:true};a.fill=fillTotal;a.border=bordas;a.alignment={vertical:"middle"};
+      const b=ws.getCell(r,16);b.value={formula};b.font={name:"Calibri",size:11,bold:true};b.fill=fillTotal;b.border=bordas;b.alignment={horizontal:"center",vertical:"middle"};
+    });
+    ws.dataValidations.add(`H${primeira}:H${ultima}`,{type:"list",allowBlank:true,formulae:['"Z,E,Y"'],showDropDown:false,promptTitle:"STATUS",prompt:"Z = Executada · E = Programada · Y = Pendente",errorTitle:"STATUS",error:"Use Z (executada), E (programada) ou Y (pendente)."});
+    ws.autoFilter={from:"A3",to:`H${ultima}`};
+    ws.pageSetup={orientation:"landscape",paperSize:9,fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:"1:3"};
+    ws.sheetProperties={pageSetUpPr:{fitToPage:true}};
+  });
+  return wb;
+}
+let _excelJsPromise=null;
+function carregarExcelJS(){
+  if(window.ExcelJS)return Promise.resolve(window.ExcelJS);
+  if(!_excelJsPromise)_excelJsPromise=new Promise((resolve,reject)=>{
+    const s=document.createElement("script");
+    s.src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js";
+    s.onload=()=>window.ExcelJS?resolve(window.ExcelJS):reject(new Error("ExcelJS não inicializou"));
+    s.onerror=()=>{_excelJsPromise=null;reject(new Error("CDN do ExcelJS indisponível (sem internet?)"));};
+    document.head.appendChild(s);
+  });
+  return _excelJsPromise;
+}
+async function exportarExcelMensalGestao(btn){
+  const q=(document.getElementById("buscaProg")?.value||"").trim().toLowerCase();
+  const dados=exp.filter(e=>!q||[e.frota,e.serie,e.modelo,e.submodelo,e.filial].join(" ").toLowerCase().includes(q));
+  if(!dados.length){alert("Não há programação para exportar. Ajuste os filtros e clique em Gerar.");return;}
+  const rotulo=btn?btn.textContent:"";
+  if(btn){btn.disabled=true;btn.textContent="Gerando Excel...";}
+  try{
+    const ExcelJS=await carregarExcelJS();
+    const wb=montarWorkbookMensalGestao(dados,ExcelJS);
+    const buffer=await wb.xlsx.writeBuffer();
+    const f=filtrosBase(),fim=addMonths(f.mr,f.ar,f.hr-1);
+    const nome=`preventivas_mensais_${f.ar}-${String(f.mr).padStart(2,"0")}_a_${fim.a}-${String(fim.m).padStart(2,"0")}${f.ff?"_"+nomeArquivoSeguroGestao(f.ff):""}.xlsx`;
+    const url=URL.createObjectURL(new Blob([buffer],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));
+    const a=document.createElement("a");a.href=url;a.download=nome;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+    toast(`Excel mensal gerado: ${wb.worksheets.length} aba${wb.worksheets.length===1?"":"s"} (uma por mês).`);
+  }catch(err){
+    alert("Erro ao gerar o Excel mensal: "+(err?.message||err));
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent=rotulo;}
+  }
+}
 
 /* ═══ PREÇOS / PREVISÃO DE GASTOS ═══ */
 const PRECOS_KEY="tradimaq.preventivas.precos.v1";
